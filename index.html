@@ -14,8 +14,9 @@ main{display:grid;grid-template-columns:minmax(0,1.23fr) minmax(0,1fr);gap:22px;
 <image id="page" width="1125" height="794" preserveAspectRatio="none"/>
 <g id="lines" fill="none" stroke="var(--viz-series-1)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"></g>
 <g id="dots" fill="var(--primary)" stroke="var(--primary-foreground)" stroke-width="3"></g>
+<g id="tomarePins"></g>
 <g id="car" pointer-events="none"><circle r="8" fill="var(--primary)" stroke="var(--primary-foreground)" stroke-width="2"/><path d="M-6 -6 L8 0 -6 6 -3 0Z" fill="var(--primary-foreground)"/></g>
-<g id="baymark" pointer-events="none"><path d="M508 916V946" stroke="white" stroke-width="8"/><path d="M508 916V946" stroke="#b71328" stroke-width="4"/></g><g id="blocks" stroke="white" stroke-width="2" fill="#d24b00"><rect x="74" y="146" width="14" height="22" rx="2"/><rect x="1098" y="414" width="14" height="22" rx="2"/><path d="M74 159l14 -9M74 166l14 -9M1098 427l14 -9M1098 434l14 -9"/></g><g id="tomarePins"></g></svg><div class="float row"><label><input id="aerial" type="checkbox" checked>Aerial</label><label><input id="zoom" type="checkbox">Zoom</label></div></div>
+<g id="baymark" pointer-events="none"><path d="M508 916V946" stroke="white" stroke-width="8"/><path d="M508 916V946" stroke="#b71328" stroke-width="4"/></g><g id="blocks" stroke="white" stroke-width="2" fill="#d24b00"><rect x="74" y="146" width="14" height="22" rx="2"/><rect x="1098" y="414" width="14" height="22" rx="2"/><path d="M74 159l14 -9M74 166l14 -9M1098 427l14 -9M1098 434l14 -9"/></g></svg><div class="float row"><label><input id="aerial" type="checkbox" checked>Aerial</label><label><input id="zoom" type="checkbox">Zoom</label></div></div>
 <div class="controls"><div class="row"><input id="progress" type="range" min="0" max="10000" value="0" aria-label="Route position"><output id="pct"></output></div>
 <div class="buttons"><button id="prev">Previous</button><button id="play" class="primary">Play</button><button id="next">Next</button><label><input type="checkbox" id="pause" checked>Auto-pause</label></div></div></section>
 <section class="panel coach"><div class="row spread"><span class="eyebrow" id="stage"></span><button class="link" id="mode">All checks</button></div>
@@ -267,9 +268,12 @@ const pins=signs.map(([x,y],i)=>{
  triangle.setAttribute('stroke-width','3');triangle.setAttribute('stroke-linejoin','round');
  const label=document.createElementNS(NS,'text');
  label.setAttribute('text-anchor','middle');label.setAttribute('fill','white');
- label.setAttribute('y','-2');label.setAttribute('font-size','12');label.setAttribute('font-weight','900');
+ label.setAttribute('y','-3');label.setAttribute('font-size','13.5');
+ label.setAttribute('textLength','36');label.setAttribute('lengthAdjust','spacingAndGlyphs');label.setAttribute('font-weight','900');
  label.textContent='止まれ';
- sign.append(triangle,label);group.append(title,stem,sign);
+ const point=document.createElementNS(NS,'circle');
+ point.setAttribute('fill','#ce1526');point.setAttribute('stroke','white');
+ sign.append(triangle,label);group.append(title,stem,sign,point);
  group.style.filter='drop-shadow(0 1px 2px #0009)';
  group.onclick=ev=>{ev.stopPropagation();review(i)};$('tomarePins').append(group);return group
 });
@@ -309,8 +313,11 @@ function draw(){
  if(e.type==='lsignal'&&course===2&&e.name.startsWith('Confirm'))g=['D · LEFT for the turn',['If the left indicator is already on for the return and the turn signal is due, keep it on. Otherwise signal at the appropriate point.','Check the centre mirror, left mirror and left shoulder before closing the gap. Look ahead and check the crossing.']];$('signal').textContent=g[0];if(e.sign!==undefined){$('signs').value=e.sign;$('context').textContent='Practice stop · Check the actual sign and stop line.';g=['D · Full stop before the line',guide.stop[1]]}
  pins.forEach((pin,i)=>{
    const selected=e.sign===i,zoom=$('zoom').checked;
-   const scale=(zoom ? 0.63 : 1.25)*(selected?1.22:1);
-   const [dx,dy]=[[-36,-29],[-39,-27],[39,24],[38,13],[31,-36],[37,-20]][i];
+   const scale=zoom ? 0.5 : 0.96;
+   const [dx,dy]=[[-51,-17],[0,-56],[43,12],course===1?[34,-43]:[22,-49],[0,-55],[52,-15]][i];
+   pin.children[1].setAttribute('stroke-width',3.5*scale);
+   pin.children[3].setAttribute('r',6*scale);
+   pin.children[3].setAttribute('stroke-width',2.5*scale);
    pin.style.opacity=e.sign===undefined||selected?'1':'.55';
    pin.children[1].setAttribute('d','M0 0 L'+dx*scale+' '+dy*scale);
    pin.children[2].setAttribute('transform','scale('+scale+') translate('+dx+' '+dy+')');
