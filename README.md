@@ -6,7 +6,7 @@ An independent study tool for the automatic-car foreign licence conversion test 
 
 Open **index.html** in a browser. No installation or account is required. Select Course 1, 2 or 3, then press **Play**. Use **Next check** to rehearse one action at a time, or **All checks** to see the full list.
 
-- **Next X** jumps to the next reported stop. Playback pauses at these markers even with Auto-pause off. Press **Resume** to continue.
+- **Next stop** jumps to the next reported 止まれ sign for the selected approach. Playback pauses at these markers even with Auto-pause off. Press **Resume** to continue.
 - **Hill**, **Railway** and **Obstacle** jump to specific exercises.
 - Switch **Aerial** off to view the original route diagrams.
 - Notes and checkmarks last for the current session only.
