@@ -26,7 +26,7 @@ main{display:grid;grid-template-columns:minmax(0,1.23fr) minmax(0,1fr);gap:22px;
 <div class="tools"><button id="startover">Start</button><button id="stopjump">Next stop</button><button id="leftjump">Next left</button><button id="rightjump">Next right</button><button id="hilljump">Hill</button><button id="railjump">Railway</button><button id="obstacle">Obstacle</button></div>
 <div><details><summary>Full instructions</summary><ol id="detailsText"></ol></details>
 <details><summary>My notes</summary><textarea id="note" placeholder="Add a landmark for this step. Session only." aria-label="Personal notes"></textarea></details></div></section></main>
-<div class="under"><details><summary>Map key &amp; stop signs</summary><p id="overview"></p><p>Yellow: route · Orange: signal · Cyan: position · Green: left · Pink: right</p><p>Striped blocks: obstacles · Red bar: start / finish · Red triangle: 止まれ (stop)</p><div class="row"><select class="form-select" id="signs"><option value="-1">Choose a stop sign</option><option value="0">止まれ · Lower entrance</option><option value="1">止まれ · Near junction 1</option><option value="2">止まれ · Above the railway</option><option value="3">止まれ · Below the railway</option><option value="4">止まれ · Near junction 22</option></select><a id="google" target="_blank" rel="noopener">Google Maps</a></div><p>Playback always pauses at reported stop signs matched to the selected route. The approach and stop line are estimates. Tap the line or drag the slider. Use the manoeuvre menu where routes overlap. Switch off Aerial to see the official diagram.</p></details>
+<div class="under"><details><summary>Map key &amp; stop signs</summary><p id="overview"></p><p>Yellow: route · Orange: signal · Cyan: position · Green: left · Pink: right</p><p>Striped blocks: obstacles · Red bar: start / finish · Red triangle: 止まれ (stop)</p><div class="row"><select class="form-select" id="signs"><option value="-1">Choose a stop sign</option></select><a id="google" target="_blank" rel="noopener">Google Maps</a></div><p>Playback always pauses at reported stop signs matched to the selected route. The approach and stop line are estimates. Tap the line or drag the slider. Use the manoeuvre menu where routes overlap. Switch off Aerial to see the official diagram.</p></details>
 <details><summary>How to judge 30 m and keep left</summary>
 <p>Picture six 5 m cars parked nose to tail. That is only a rough guide. On a course walk, ask which fixed feature is 30 m before each junction and record it above. The PDF has no distance scale.</p>
 <p>Signal 30 m before a turn. If you need to move sideways first, signal about 3 seconds before that move. Start early enough for both and keep the same signal through the turn. The 3 seconds are not a way to measure 30 m.</p>
@@ -196,13 +196,12 @@ function halt(){cancelAnimationFrame(raf);raf=0;last=0;$('play').textContent='Pl
 function locate(pos){let d=pos*total,p=paths.find(x=>x.end>d+1e-6)||paths.at(-1);let a=Math.max(0,d-p.start);return [p,a,p.el.getPointAtLength(a)]}
 function rebuild(){
  events=paths.map((p,i)=>({at:p.start/total,id:'p'+i,name:p.name,type:p.type})).concat(st.marks).sort((a,b)=>a.at-b.at);
- // Sign approach by course. Only Courses 2 and 3 stop below the railway; junction 22 is excluded.
- const segments=[[0,6,4,null,null],[0,null,34,36,null],[0,4,31,33,null]][course];
+ // Each row binds the learner's marks to the correct approach, in travel order.
+ const segments=[[0,6,4,null,null,null],[0,null,null,36,44,null],[0,null,null,33,null,60]][course];
  segments.forEach((segment,i)=>{
    const applies=segment!==null;
    pins[i].style.display=applies?'':'none';
-   const option=$('signs').options[i+1];
-   option.hidden=option.disabled=!applies;
+
  });
  if(course===1)events=events.filter(e=>e.id!=='p1');
  segments.forEach((j,i)=>{
@@ -224,6 +223,16 @@ function rebuild(){
  events.sort((a,b)=>a.at-b.at);
  const h=events.find(e=>e.type==='hill'&&e.id.startsWith('p'));
  if(h){h.name+=' · Stop & set handbrake';h.type='hillhold';events.push({at:h.at+1e-7,id:'restart',type:'hillgo',name:'坂道発進 · Restart uphill'});events.sort((a,b)=>a.at-b.at)}
+ const menu=$('signs');menu.replaceChildren();
+ const placeholder=document.createElement('option');placeholder.value=-1;placeholder.textContent='Choose a stop sign';menu.append(placeholder);
+ for(const e of events.filter(v=>v.sign!==undefined)){
+   const opt=document.createElement('option');opt.value=e.sign;opt.textContent=e.name;menu.append(opt);
+   const pin=pins[e.sign];
+   if(aerial){
+     const pt=locate(e.at)[2];
+     pin.setAttribute('transform','translate('+pt.x+' '+pt.y+')');
+   }
+ }
  $('jump').replaceChildren();$('dots').replaceChildren();index=-1;
  events.forEach((e,i)=>{let o=document.createElement('option');o.value=i;o.textContent=(i+1)+'. '+e.name;$('jump').append(o);
  if(e.sign===undefined&&['rail','hill','hillhold','stop','pass'].includes(e.type)){let pt=locate(e.at)[2],dot=document.createElementNS(NS,'circle');dot.setAttribute('cx',pt.x);dot.setAttribute('cy',pt.y);dot.setAttribute('r',e.type==='hillhold'?13:9);$('dots').append(dot)}});
@@ -242,7 +251,7 @@ function load(k){
  routes[k].forEach((row,i)=>row[2]=aerial?geo[k][i].map(([x,y],j)=>(i===0&&j===0?'M':'L')+x+' '+y).join(' '):paper[k][i]);
  paths=routes[k].map(([name,type,d])=>{let el=document.createElementNS(NS,'path');el.setAttribute('d',(end?'M'+end.x+' '+end.y+' ':'')+d);$('lines').append(el);let start=total,len=el.getTotalLength();end=el.getPointAtLength(len);total+=len;return {el,start,end:total,name,type,len}});rebuild()
 }
-const signs=[[224, 862, "Lower entrance"], [102, 288, "Near junction 1"], [121, 308, "Above the railway"], [164, 464, "Below the railway"], [1036, 244, "Near junction 22"]];
+const signs=[[224, 862, "Lower entrance"], [102, 288, "Near junction 1"], [121, 308, "Above the railway"], [164, 464, "Below the railway"], [1036, 244, "Near junction 22"], [939, 784, "Return near junction 20"]];
 let reviewing=-1;
 const pins=signs.map(([x,y],i)=>{
  const group=document.createElementNS(NS,'g');
@@ -275,7 +284,7 @@ function review(i){
 $('signs').onchange=()=>review(+$('signs').value);
 function draw(){
  $('blocks').style.display=$('baymark').style.display=$('tomarePins').style.display=aerial?'':'none';
- $('signs').value=reviewing;
+ $('signs').value=reviewing>=0?reviewing:(events.find(v=>v.sign!==undefined&&Math.abs(v.at-st.pos)<1e-8)?.sign??-1);
  $('car').style.display=reviewing<0?'':'none';
 
 
@@ -297,11 +306,11 @@ function draw(){
  paths.forEach(x=>{let color={avoid:'#ff8b00',backleft:'#00eeff',prepare:'#ff8b00',position:'#00eeff',commit:'#ff82c8',lsignal:'#ff8b00',lalign:'#00eeff',lhold:'#b5f9ed',lturn:'#76ff84'}[x.type];x.el.style.opacity=x===p?'1':(aerial?(color?'.97':'.66'):'0');x.el.setAttribute('stroke',color||(aerial?'#ffde47':'var(--viz-series-1)'));x.el.setAttribute('stroke-width',x===p?'6':color?'4.5':'3')});
  $('next').textContent=e.type==='hillhold'?'Restart uphill':'Next';$('jump').value=n;$('action').textContent=e.name;$('signal').textContent=g[0];$('upcoming').textContent='Step '+(n+1)+' of '+events.length+' · '+(events[n+1]?'Next: '+events[n+1].name:'End of route');
  $('context').textContent=['avoid','backleft'].includes(e.type)?(course===2?'After 2, before 1 · ':'Between 22 and 21 · ')+'Reported obstacle. The passing line is illustrative. Stop only if needed for safety.':['hillhold','hillgo'].includes(e.type)?((course===2?'Reported uphill point · 3 → 2. ':'Opposite approach · stop where directed. ')+'Manual handbrake shown. Follow the examiner’s instructions for this car.'):e.type==='finish'&&aerial?'Lower road · return to the marked bay.':e.type==='start'?(aerial?(course===2?'Marked bay → left along the lower road → entrance.':'Confirm the entrance on site.'):'Official diagram · departure bay shown.'):e.name.includes('into S-curve')&&course!==0?'Driving down the map ↓ means the left kerb is on screen right →. The marked shift is illustrative.':['prepare','position','commit'].includes(e.type)?'Practice phases only. Follow actual markings and any designated turn lane. The colour changes are not measured signal points.':e.id.startsWith('m')?'Practice marker':e.type==='hill'?(course===2?'Reverse direction from Courses 1 and 2. Confirm where to stop uphill.':'Reported hill section. Stop where instructed.'):e.type==='rail'?'Reported crossing. Use the actual stop line.':e.type==='stop'?'Reported near departure. The exact line is not marked on the PDF.':'';
- if(e.type==='lsignal'&&course===2&&e.name.startsWith('Confirm'))g=['D · LEFT for the turn',['If the left indicator is already on for the return and the turn signal is due, keep it on. Otherwise signal at the appropriate point.','Check the centre mirror, left mirror and left shoulder before closing the gap. Look ahead and check the crossing.']];$('signal').textContent=g[0];if(e.sign!==undefined){$('context').textContent='Practice stop · Check the actual sign and stop line.';g=['D · Full stop before the line',guide.stop[1]]}
+ if(e.type==='lsignal'&&course===2&&e.name.startsWith('Confirm'))g=['D · LEFT for the turn',['If the left indicator is already on for the return and the turn signal is due, keep it on. Otherwise signal at the appropriate point.','Check the centre mirror, left mirror and left shoulder before closing the gap. Look ahead and check the crossing.']];$('signal').textContent=g[0];if(e.sign!==undefined){$('signs').value=e.sign;$('context').textContent='Practice stop · Check the actual sign and stop line.';g=['D · Full stop before the line',guide.stop[1]]}
  pins.forEach((pin,i)=>{
    const selected=e.sign===i,zoom=$('zoom').checked;
    const scale=(zoom ? 0.63 : 1.25)*(selected?1.22:1);
-   const [dx,dy]=[[-36,-29],[-39,-27],[39,24],[38,13],[-35,-25]][i];
+   const [dx,dy]=[[-36,-29],[-39,-27],[39,24],[38,13],[31,-36],[37,-20]][i];
    pin.style.opacity=e.sign===undefined||selected?'1':'.55';
    pin.children[1].setAttribute('d','M0 0 L'+dx*scale+' '+dy*scale);
    pin.children[2].setAttribute('transform','scale('+scale+') translate('+dx+' '+dy+')');
