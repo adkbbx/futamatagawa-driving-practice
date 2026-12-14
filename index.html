@@ -27,7 +27,7 @@ main{display:grid;grid-template-columns:minmax(0,1.23fr) minmax(0,1fr);gap:22px;
 <div class="tools"><button id="startover">Start</button><button id="stopjump">Next stop</button><button id="leftjump">Next left</button><button id="rightjump">Next right</button><button id="hilljump">Hill</button><button id="railjump">Railway</button><button id="obstacle">Obstacle</button></div>
 <div><details><summary>Full instructions</summary><ol id="detailsText"></ol></details>
 <details><summary>My notes</summary><textarea id="note" placeholder="Add a landmark for this step. Session only." aria-label="Personal notes"></textarea></details></div></section></main>
-<div class="under"><details><summary>Map key &amp; stop signs</summary><p id="overview"></p><p>Yellow: route · Orange: signal · Cyan: position · Green: left · Pink: right</p><p>Striped blocks: obstacles · Red bar: start / finish · Red triangle: 止まれ (stop)</p><div class="row"><select class="form-select" id="signs"><option value="-1">Choose a stop sign</option></select><a id="google" target="_blank" rel="noopener">Google Maps</a></div><p>Playback always pauses at reported stop signs matched to the selected route. The approach and stop line are estimates. Tap the line or drag the slider. Use the manoeuvre menu where routes overlap. Switch off Aerial to see the official diagram.</p></details>
+<div class="under"><details><summary>Map key &amp; stop signs</summary><p id="overview"></p><p>Yellow: route · Orange: signal · Cyan: position · Green: left · Pink: right</p><p>Striped blocks: obstacles · Red bar: start / finish · Red triangle: 止まれ (stop)</p><div class="row"><select class="form-select" id="signs"><option value="-1">Choose a stop sign</option></select><a id="google" target="_blank" rel="noopener">Google Maps</a></div><p>Auto-pause on: resume each manoeuvre yourself. Off: playback continues automatically after brief stops and shows each railway check in turn. The approach and stop line are estimates. Tap the line or drag the slider. Use the manoeuvre menu where routes overlap. Switch off Aerial to see the official diagram.</p></details>
 <details><summary>How to judge 30 m and keep left</summary>
 <p>Picture six 5 m cars parked nose to tail. That is only a rough guide. On a course walk, ask which fixed feature is 30 m before each junction and record it above. The PDF has no distance scale.</p>
 <p>Signal 30 m before a turn. If you need to move sideways first, signal about 3 seconds before that move. Start early enough for both and keep the same signal through the turn. The 3 seconds are not a way to measure 30 m.</p>
@@ -194,7 +194,8 @@ $('ortho').setAttribute('href',air);
 const paper=routes.map(r=>r.map(t=>t[2]));
 $('aerial').onchange=()=>{halt();states.forEach((state,k)=>{let f=breaks(k,aerial),t=breaks(k,!aerial);state.pos=remap(state.pos,f,t);state.marks.forEach(m=>m.at=remap(m.at,f,t))});aerial=$('aerial').checked;load(course)};
 let course,st,paths,events,total,index,raf,last,serial=0;
-function halt(){cancelAnimationFrame(raf);raf=0;last=0;$('play').textContent='Play'}
+let hold=null,waiting=false;
+function halt(){hold=null;waiting=false;cancelAnimationFrame(raf);raf=0;last=0;$('play').textContent='Play'}
 function locate(pos){let d=pos*total,p=paths.find(x=>x.end>d+1e-6)||paths.at(-1);let a=Math.max(0,d-p.start);return [p,a,p.el.getPointAtLength(a)]}
 function rebuild(){
  events=paths.map((p,i)=>({at:p.start/total,id:'p'+i,name:p.name,type:p.type})).concat(st.marks).sort((a,b)=>a.at-b.at);
@@ -337,9 +338,48 @@ function draw(){
  renderChecks()
 }
 function seek(x){reviewing=-1;index=-1;halt();st.pos=x;draw()}
-function tick(t){let next=Math.min(1,st.pos+(last?Math.min(150,t-last):0)/110000);last=t;let e=events.find((v,i)=>i>index&&v.at<=next&&($('pause').checked||['rail','stop','hillhold','hillgo','avoid','backleft'].includes(v.type)));if(e){seek(e.at);return}st.pos=next;draw();if(next>=1)halt();else raf=requestAnimationFrame(tick)}
+function startPlayback(){
+ $('play').textContent='Pause';
+ raf=requestAnimationFrame(tick)
+}
+function timedStop(e){
+ const railway=e.type==='rail';
+ hold={elapsed:0,interval:railway?2100:3000,count:railway?items.length:1};
+}
+function tick(t){
+ const dt=last?Math.min(150,t-last):0;
+ last=t;
+ if(hold){
+   hold.elapsed+=dt;
+   const step=Math.floor(hold.elapsed/hold.interval);
+   if(step<hold.count){
+     if(step!==at){at=step;renderChecks()}
+     raf=requestAnimationFrame(tick);return
+   }
+   hold=null
+ }
+ const next=Math.min(1,st.pos+dt/110000);
+ const manual=$('pause').checked;
+ const e=events.find((v,i)=>i>index&&v.at<=next&&(manual||['rail','stop','hillhold'].includes(v.type)));
+ if(e){
+   seek(e.at);
+   if(manual){waiting=true;return}
+   timedStop(e);startPlayback();return
+ }
+ st.pos=next;draw();
+ if(next>=1)halt();else raf=requestAnimationFrame(tick)
+}
+$('pause').onchange=()=>{
+ if($('pause').checked){
+   if(hold){halt();waiting=true;$('play').textContent='Resume'}
+ }else if(waiting){
+   waiting=false;
+   if(['rail','stop','hillhold'].includes(active.type))timedStop(active);
+   startPlayback()
+ }
+};
 tabs.forEach((b,k)=>b.onclick=()=>load(k));
-$('play').onclick=()=>{if(reviewing>=0)review(-1);if(raf)return halt();if(st.pos===1)seek(0);$('play').textContent='Pause';raf=requestAnimationFrame(tick)};
+$('play').onclick=()=>{if(reviewing>=0)review(-1);if(raf)return halt();if(st.pos===1)seek(0);waiting=false;startPlayback()};
 $('prev').onclick=()=>seek(events[Math.max(0,index-1)].at);$('next').onclick=()=>seek(events[index+1]?.at??1);
 $('jump').onchange=()=>seek(events[+$('jump').value].at);$('progress').oninput=()=>seek(+$('progress').value/10000);
 $('zoom').onchange=()=>review(-1);$('note').oninput=()=>st.notes[active.id]=$('note').value;
