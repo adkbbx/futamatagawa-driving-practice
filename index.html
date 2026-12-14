@@ -314,7 +314,10 @@ function draw(){
  pins.forEach((pin,i)=>{
    const selected=e.sign===i,zoom=$('zoom').checked;
    const scale=zoom ? 0.5 : 0.96;
-   const [dx,dy]=[[-51,-17],[0,-56],[43,12],course===1?[34,-43]:[22,-49],[0,-55],[52,-15]][i];
+   // Below the railway on Course 3, pin the triangle tip (0,29) to the stop.
+   const direct=course===2 && i===3;
+   const [dx,dy]=[[-51,-17],[0,-56],[43,12],direct?[0,-29]:[34,-43],[0,-55],[52,-15]][i];
+   pin.children[1].style.display=pin.children[3].style.display=direct?'none':'';
    pin.children[1].setAttribute('stroke-width',3.5*scale);
    pin.children[3].setAttribute('r',6*scale);
    pin.children[3].setAttribute('stroke-width',2.5*scale);
