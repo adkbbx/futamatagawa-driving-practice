@@ -9,7 +9,7 @@ main{display:grid;grid-template-columns:minmax(0,1.23fr) minmax(0,1fr);gap:22px;
 </style></head><body><div id="futamata-at">
 <header><nav class="wrap"><div class="brand row"><span class="logo"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="M4 23L9 3M22 23L17 3M13 4V8M13 12V16M13 20V24" fill="none" stroke="white" stroke-width="2.5"/></svg></span>Futamatagawa</div><div class="row"><a id="official" target="_blank" rel="noopener">Official PDF</a><button id="share">Share practice</button></div></nav></header>
 <div class="wrap"><div class="row spread top"><div><h1>Driving test practice</h1><small>Foreign licence conversion · Automatic car (AT) · 二俣川</small></div><div class="switch" id="tabs"><button>Course 1</button><button>Course 2</button><button>Course 3</button></div></div>
-<main><section class="panel"><div class="mapbox"><svg id="map" class="ftmap cursor-interaction" role="img" aria-label="Course map with five reported stop signs. Select a location to review it." viewBox="0 0 1125 794">
+<main><section class="panel"><div class="mapbox"><svg id="map" class="ftmap cursor-interaction" role="img" aria-label="Course map with reported stops for this approach. Select a location to review it." viewBox="0 0 1125 794">
 <image id="ortho" width="1280" height="1280" transform="translate(50 0) scale(2.1) rotate(-18.5) translate(-467 -353)"/>
 <image id="page" width="1125" height="794" preserveAspectRatio="none"/>
 <g id="lines" fill="none" stroke="var(--viz-series-1)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"></g>
@@ -196,7 +196,14 @@ function halt(){cancelAnimationFrame(raf);raf=0;last=0;$('play').textContent='Pl
 function locate(pos){let d=pos*total,p=paths.find(x=>x.end>d+1e-6)||paths.at(-1);let a=Math.max(0,d-p.start);return [p,a,p.el.getPointAtLength(a)]}
 function rebuild(){
  events=paths.map((p,i)=>({at:p.start/total,id:'p'+i,name:p.name,type:p.type})).concat(st.marks).sort((a,b)=>a.at-b.at);
- const segments=[[0,6,4,1,37],[0,null,34,36,44],[0,4,31,33,50]][course];
+ // X1–X5 by approach. Course 1 passes X4 and X5 from the opposite side.
+ const segments=[[0,6,4,null,null],[0,null,34,36,44],[0,4,31,33,50]][course];
+ segments.forEach((segment,i)=>{
+   const applies=segment!==null;
+   pins[i].style.display=applies?'':'none';
+   const option=$('signs').options[i+1];
+   option.hidden=option.disabled=!applies;
+ });
  if(course===1)events=events.filter(e=>e.id!=='p1');
  segments.forEach((j,i)=>{
  if(j===null)return;
@@ -247,6 +254,7 @@ const pins=signs.map(([x,y],i)=>{
 });
 $('xjump').onclick=()=>{const xs=events.filter(e=>e.sign!==undefined);$('zoom').checked=true;seek((xs.find(e=>e.at>st.pos+1e-8)||xs[0]).at)};
 function review(i){
+ if(i>=0&&!events.some(e=>e.sign===i))return;
  const x=events.find(e=>e.sign===i);
  if(i>=0&&x){$('zoom').checked=true;seek(x.at);return}
  halt();if(i>=0&&!aerial){$('aerial').checked=true;$('aerial').onchange()}
