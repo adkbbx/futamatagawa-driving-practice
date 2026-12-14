@@ -15,7 +15,7 @@ main{display:grid;grid-template-columns:minmax(0,1.23fr) minmax(0,1fr);gap:22px;
 <g id="lines" fill="none" stroke="var(--viz-series-1)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"></g>
 <g id="dots" fill="var(--primary)" stroke="var(--primary-foreground)" stroke-width="3"></g>
 <g id="car" pointer-events="none"><circle r="8" fill="var(--primary)" stroke="var(--primary-foreground)" stroke-width="2"/><path d="M-6 -6 L8 0 -6 6 -3 0Z" fill="var(--primary-foreground)"/></g>
-<g id="baymark" pointer-events="none"><path d="M508 916V946" stroke="white" stroke-width="8"/><path d="M508 916V946" stroke="#b71328" stroke-width="4"/></g><g id="blocks" stroke="white" stroke-width="2" fill="#d24b00"><rect x="74" y="146" width="14" height="22" rx="2"/><rect x="1098" y="414" width="14" height="22" rx="2"/><path d="M74 159l14 -9M74 166l14 -9M1098 427l14 -9M1098 434l14 -9"/></g><g id="crosses"></g></svg><div class="float row"><label><input id="aerial" type="checkbox" checked>Aerial</label><label><input id="zoom" type="checkbox">Zoom</label></div></div>
+<g id="baymark" pointer-events="none"><path d="M508 916V946" stroke="white" stroke-width="8"/><path d="M508 916V946" stroke="#b71328" stroke-width="4"/></g><g id="blocks" stroke="white" stroke-width="2" fill="#d24b00"><rect x="74" y="146" width="14" height="22" rx="2"/><rect x="1098" y="414" width="14" height="22" rx="2"/><path d="M74 159l14 -9M74 166l14 -9M1098 427l14 -9M1098 434l14 -9"/></g><g id="tomarePins"></g></svg><div class="float row"><label><input id="aerial" type="checkbox" checked>Aerial</label><label><input id="zoom" type="checkbox">Zoom</label></div></div>
 <div class="controls"><div class="row"><input id="progress" type="range" min="0" max="10000" value="0" aria-label="Route position"><output id="pct"></output></div>
 <div class="buttons"><button id="prev">Previous</button><button id="play" class="primary">Play</button><button id="next">Next</button><label><input type="checkbox" id="pause" checked>Auto-pause</label></div></div></section>
 <section class="panel coach"><div class="row spread"><span class="eyebrow" id="stage"></span><button class="link" id="mode">All checks</button></div>
@@ -23,10 +23,10 @@ main{display:grid;grid-template-columns:minmax(0,1.23fr) minmax(0,1fr);gap:22px;
 <div class="focus" id="focus" aria-live="polite"><div class="eyebrow" id="counter"></div><div class="ticks" id="ticks"></div><div id="cue"></div><div class="small" id="peek"></div><div class="row"><button id="back">Back</button><button class="primary" id="done">Next check</button></div></div>
 <ol id="steps" hidden></ol><div id="context"></div>
 <div><select id="jump" aria-label="Choose manoeuvre"></select><div id="upcoming"></div></div>
-<div class="tools"><button id="startover">Start</button><button id="xjump">Next X</button><button id="leftjump">Next left</button><button id="rightjump">Next right</button><button id="hilljump">Hill</button><button id="railjump">Railway</button><button id="obstacle">Obstacle</button></div>
+<div class="tools"><button id="startover">Start</button><button id="stopjump">Next stop</button><button id="leftjump">Next left</button><button id="rightjump">Next right</button><button id="hilljump">Hill</button><button id="railjump">Railway</button><button id="obstacle">Obstacle</button></div>
 <div><details><summary>Full instructions</summary><ol id="detailsText"></ol></details>
 <details><summary>My notes</summary><textarea id="note" placeholder="Add a landmark for this step. Session only." aria-label="Personal notes"></textarea></details></div></section></main>
-<div class="under"><details><summary>Map key &amp; stop signs</summary><p id="overview"></p><p>Yellow: route · Orange: signal · Cyan: position · Green: left · Pink: right</p><p>Striped blocks: obstacles · Red bar: start / finish · Red X: reported stop sign</p><div class="row"><select class="form-select" id="signs"><option value="-1">Choose a stop sign</option><option value="0">X1 · Lower entrance</option><option value="1">X2 · Near junction 1</option><option value="2">X3 · Above the railway</option><option value="3">X4 · Below the railway</option><option value="4">X5 · Near junction 22</option></select><a id="google" target="_blank" rel="noopener">Google Maps</a></div><p>Playback always pauses at reported Xs matched to the selected route. The approach and stop line are estimates. Tap the line or drag the slider. Use the manoeuvre menu where routes overlap. Switch off Aerial to see the official diagram.</p></details>
+<div class="under"><details><summary>Map key &amp; stop signs</summary><p id="overview"></p><p>Yellow: route · Orange: signal · Cyan: position · Green: left · Pink: right</p><p>Striped blocks: obstacles · Red bar: start / finish · Red triangle: 止まれ (stop)</p><div class="row"><select class="form-select" id="signs"><option value="-1">Choose a stop sign</option><option value="0">止まれ · Lower entrance</option><option value="1">止まれ · Near junction 1</option><option value="2">止まれ · Above the railway</option><option value="3">止まれ · Below the railway</option><option value="4">止まれ · Near junction 22</option></select><a id="google" target="_blank" rel="noopener">Google Maps</a></div><p>Playback always pauses at reported stop signs matched to the selected route. The approach and stop line are estimates. Tap the line or drag the slider. Use the manoeuvre menu where routes overlap. Switch off Aerial to see the official diagram.</p></details>
 <details><summary>How to judge 30 m and keep left</summary>
 <p>Picture six 5 m cars parked nose to tail. That is only a rough guide. On a course walk, ask which fixed feature is 30 m before each junction and record it above. The PDF has no distance scale.</p>
 <p>Signal 30 m before a turn. If you need to move sideways first, signal about 3 seconds before that move. Start early enough for both and keep the same signal through the turn. The 3 seconds are not a way to measure 30 m.</p>
@@ -35,7 +35,7 @@ main{display:grid;grid-template-columns:minmax(0,1.23fr) minmax(0,1fr);gap:22px;
 <p class="text-small">Both reported obstacles are shown on the aerial map. Tap the approach on the map, choose a task and add it. Notes and changes last while this map stays open.</p>
 <div class="viz-controls"><label class="form-label">Task<select class="form-select" id="kind"><option value="pass">Obstacle on left</option><option value="stop">止まれ · Stop</option><option value="hill">Hill start</option><option value="rail">Railway</option><option value="left">Left turn</option><option value="right">Right turn</option></select></label><button class="btn" id="add">Add here</button><button class="btn" id="undo">Undo last addition</button></div>
 <ol id="passList" class="ftlist"></ol></details>
-<details><summary>Map and practice sources</summary><p>Kanagawa Prefectural Police supplies the maps and red arrows. The checkpoint names, highlights and checklists are study aids. Hill and rail locations use learner observations, matched to the other routes. X markers are learner reports, not official stopping points. Use the actual signs, lines, car controls and examiner directions.</p>
+<details><summary>Map and practice sources</summary><p>Kanagawa Prefectural Police supplies the maps and red arrows. The checkpoint names, highlights and checklists are study aids. Hill and rail locations use learner observations, matched to the other routes. Stop markers are learner reports, not official stopping points. Use the actual signs, lines, car controls and examiner directions.</p>
 <div class="viz-row"><a href="https://www.police.pref.saga.jp/koutsu/yokaromon/_7215.html?media=pc" target="_blank" rel="noopener">Signal timing</a><a href="https://www.npa.go.jp/koutsuu/menkyo/at_gentei/report.pdf" target="_blank" rel="noopener">NPA checks</a><a href="https://tsuchikyo.menkira.jp/stage1/" target="_blank" rel="noopener">Hill starts</a></div></details>
 
 <p class="fine">Independent study guide · Routes, hazards and practice pauses are approximate. Follow posted signs and examiner directions.<br>Imagery: Esri World Imagery / Maxar and contributors · <a id="source" target="_blank" rel="noopener">Kanagawa Police course maps</a></p></div></div>
@@ -196,8 +196,8 @@ function halt(){cancelAnimationFrame(raf);raf=0;last=0;$('play').textContent='Pl
 function locate(pos){let d=pos*total,p=paths.find(x=>x.end>d+1e-6)||paths.at(-1);let a=Math.max(0,d-p.start);return [p,a,p.el.getPointAtLength(a)]}
 function rebuild(){
  events=paths.map((p,i)=>({at:p.start/total,id:'p'+i,name:p.name,type:p.type})).concat(st.marks).sort((a,b)=>a.at-b.at);
- // X1–X5 by approach. Course 1 passes X4 and X5 from the opposite side.
- const segments=[[0,6,4,null,null],[0,null,34,36,44],[0,4,31,33,50]][course];
+ // Sign approach by course. Only Courses 2 and 3 stop below the railway; junction 22 is excluded.
+ const segments=[[0,6,4,null,null],[0,null,34,36,null],[0,4,31,33,null]][course];
  segments.forEach((segment,i)=>{
    const applies=segment!==null;
    pins[i].style.display=applies?'':'none';
@@ -219,7 +219,7 @@ function rebuild(){
  }
  const frac=Math.max(.01,Math.min(.99,offset/walk));
  const at=(p.start+frac*p.len)/total;
- events.push({at,id:'x'+i,sign:i,type:'stop',name:'止まれ · X'+(i+1)+' · '+place});
+ events.push({at,id:'x'+i,sign:i,type:'stop',name:'止まれ · '+place});
  });
  events.sort((a,b)=>a.at-b.at);
  const h=events.find(e=>e.type==='hill'&&e.id.startsWith('p'));
@@ -247,12 +247,24 @@ let reviewing=-1;
 const pins=signs.map(([x,y],i)=>{
  const group=document.createElementNS(NS,'g');
  group.setAttribute('transform','translate('+x+' '+y+')');
- for(const [color,w] of [['white',7],['#ce1526',4]]){
- const path=document.createElementNS(NS,'path');
- path.setAttribute('d','M-7 -7L7 7M-7 7L7 -7');path.setAttribute('stroke',color);path.setAttribute('stroke-width',w);path.setAttribute('stroke-linecap','round');group.append(path)}
- group.onclick=ev=>{ev.stopPropagation();review(i)};$('crosses').append(group);return group
+ const title=document.createElementNS(NS,'title');
+ title.textContent='止まれ · '+signs[i][2];
+ const stem=document.createElementNS(NS,'path');
+ stem.setAttribute('stroke','white');stem.setAttribute('stroke-width','2.5');
+ const sign=document.createElementNS(NS,'g');
+ const triangle=document.createElementNS(NS,'path');
+ triangle.setAttribute('d','M-28 -18 H28 L0 29 Z');
+ triangle.setAttribute('fill','#ce1526');triangle.setAttribute('stroke','white');
+ triangle.setAttribute('stroke-width','3');triangle.setAttribute('stroke-linejoin','round');
+ const label=document.createElementNS(NS,'text');
+ label.setAttribute('text-anchor','middle');label.setAttribute('fill','white');
+ label.setAttribute('y','-2');label.setAttribute('font-size','12');label.setAttribute('font-weight','900');
+ label.textContent='止まれ';
+ sign.append(triangle,label);group.append(title,stem,sign);
+ group.style.filter='drop-shadow(0 1px 2px #0009)';
+ group.onclick=ev=>{ev.stopPropagation();review(i)};$('tomarePins').append(group);return group
 });
-$('xjump').onclick=()=>{const xs=events.filter(e=>e.sign!==undefined);$('zoom').checked=true;seek((xs.find(e=>e.at>st.pos+1e-8)||xs[0]).at)};
+$('stopjump').onclick=()=>{const xs=events.filter(e=>e.sign!==undefined);$('zoom').checked=true;seek((xs.find(e=>e.at>st.pos+1e-8)||xs[0]).at)};
 function review(i){
  if(i>=0&&!events.some(e=>e.sign===i))return;
  const x=events.find(e=>e.sign===i);
@@ -262,10 +274,10 @@ function review(i){
 }
 $('signs').onchange=()=>review(+$('signs').value);
 function draw(){
- $('blocks').style.display=$('baymark').style.display=$('crosses').style.display=aerial?'':'none';
+ $('blocks').style.display=$('baymark').style.display=$('tomarePins').style.display=aerial?'':'none';
  $('signs').value=reviewing;
  $('car').style.display=reviewing<0?'':'none';
- pins.forEach((p,i)=>p.style.opacity=reviewing<0||reviewing===i?'1':'.35');
+
 
  let pos=st.pos,[p,a,pt]=locate(pos),b=p.el.getPointAtLength(Math.min(a+2,p.len)),c=p.el.getPointAtLength(Math.max(0,a-2));
  let xx=pt.x,yy=pt.y;
@@ -281,12 +293,19 @@ function draw(){
  $('progress').value=Math.round(pos*10000);$('pct').textContent=(100*pos).toFixed(1)+'%';
  let n=events.findLastIndex(e=>e.at<=pos+1e-9);$('next').disabled=pos>=1;$('prev').disabled=pos===0;
  $('car').setAttribute('transform',$('car').getAttribute('transform')+' scale('+($('zoom').checked?1.15:2.35)+')');const soon=events[n+1];if(raf&&soon?.sign!==undefined&&soon.at-pos<.015){$('upcoming').textContent='Stop ahead · Check rear-view mirror and slow down'}const leaving=events[n]?.sign!==undefined&&pos>events[n].at+1e-8;
- if(n===index&&!(leaving&&active?.sign!==undefined&&reviewing<0))return;index=n;let e=reviewing<0?events[n]:{name:'X'+(reviewing+1)+' · '+signs[reviewing][2]+' · 止まれ?',id:'sign'+reviewing,type:'stop'},g=guide[e.type];
+ if(n===index&&!(leaving&&active?.sign!==undefined&&reviewing<0))return;index=n;let e=reviewing<0?(leaving?{type:'road',name:'Continue when clear',id:'afterStop'+n}:events[n]):{name:'止まれ · '+signs[reviewing][2],id:'sign'+reviewing,type:'stop'},g=guide[e.type];
  paths.forEach(x=>{let color={avoid:'#ff8b00',backleft:'#00eeff',prepare:'#ff8b00',position:'#00eeff',commit:'#ff82c8',lsignal:'#ff8b00',lalign:'#00eeff',lhold:'#b5f9ed',lturn:'#76ff84'}[x.type];x.el.style.opacity=x===p?'1':(aerial?(color?'.97':'.66'):'0');x.el.setAttribute('stroke',color||(aerial?'#ffde47':'var(--viz-series-1)'));x.el.setAttribute('stroke-width',x===p?'6':color?'4.5':'3')});
  $('next').textContent=e.type==='hillhold'?'Restart uphill':'Next';$('jump').value=n;$('action').textContent=e.name;$('signal').textContent=g[0];$('upcoming').textContent='Step '+(n+1)+' of '+events.length+' · '+(events[n+1]?'Next: '+events[n+1].name:'End of route');
  $('context').textContent=['avoid','backleft'].includes(e.type)?(course===2?'After 2, before 1 · ':'Between 22 and 21 · ')+'Reported obstacle. The passing line is illustrative. Stop only if needed for safety.':['hillhold','hillgo'].includes(e.type)?((course===2?'Reported uphill point · 3 → 2. ':'Opposite approach · stop where directed. ')+'Manual handbrake shown. Follow the examiner’s instructions for this car.'):e.type==='finish'&&aerial?'Lower road · return to the marked bay.':e.type==='start'?(aerial?(course===2?'Marked bay → left along the lower road → entrance.':'Confirm the entrance on site.'):'Official diagram · departure bay shown.'):e.name.includes('into S-curve')&&course!==0?'Driving down the map ↓ means the left kerb is on screen right →. The marked shift is illustrative.':['prepare','position','commit'].includes(e.type)?'Practice phases only. Follow actual markings and any designated turn lane. The colour changes are not measured signal points.':e.id.startsWith('m')?'Practice marker':e.type==='hill'?(course===2?'Reverse direction from Courses 1 and 2. Confirm where to stop uphill.':'Reported hill section. Stop where instructed.'):e.type==='rail'?'Reported crossing. Use the actual stop line.':e.type==='stop'?'Reported near departure. The exact line is not marked on the PDF.':'';
  if(e.type==='lsignal'&&course===2&&e.name.startsWith('Confirm'))g=['D · LEFT for the turn',['If the left indicator is already on for the return and the turn signal is due, keep it on. Otherwise signal at the appropriate point.','Check the centre mirror, left mirror and left shoulder before closing the gap. Look ahead and check the crossing.']];$('signal').textContent=g[0];if(e.sign!==undefined){$('context').textContent='Practice stop · Check the actual sign and stop line.';g=['D · Full stop before the line',guide.stop[1]]}
- pins.forEach((pin,i)=>{pin.style.opacity=reviewing>=0?(reviewing===i?'1':'.35'):e.sign===undefined?'1':e.sign===i?'1':'.25';pin.setAttribute('transform','translate('+signs[i][0]+' '+signs[i][1]+') scale('+(e.sign===i?1.6:1)+')')});
+ pins.forEach((pin,i)=>{
+   const selected=e.sign===i,zoom=$('zoom').checked;
+   const scale=(zoom ? 0.63 : 1.25)*(selected?1.22:1);
+   const [dx,dy]=[[-36,-29],[-39,-27],[39,24],[38,13],[-35,-25]][i];
+   pin.style.opacity=e.sign===undefined||selected?'1':'.55';
+   pin.children[1].setAttribute('d','M0 0 L'+dx*scale+' '+dy*scale);
+   pin.children[2].setAttribute('transform','scale('+scale+') translate('+dx+' '+dy+')');
+ });
  $('play').textContent=raf?'Pause':e.sign!==undefined?'Resume':'Play';
  if(reviewing>=0){$('context').textContent='Reported location. Check which approach the sign faces and where the actual stop line is.';$('upcoming').textContent='Route paused · Play resumes from '+$('pct').textContent;}
  $('add').disabled=reviewing>=0;
