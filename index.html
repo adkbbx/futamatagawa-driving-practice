@@ -39,7 +39,9 @@ main{display:grid;grid-template-columns:minmax(0,1.23fr) minmax(0,1fr);gap:22px;
 <details><summary>Map and practice sources</summary><p>Kanagawa Prefectural Police supplies the maps and red arrows. The checkpoint names, highlights and checklists are study aids. Hill and rail locations use learner observations, matched to the other routes. Stop markers are learner reports, not official stopping points. Use the actual signs, lines, car controls and examiner directions.</p>
 <div class="viz-row"><a href="https://www.police.pref.saga.jp/koutsu/yokaromon/_7215.html?media=pc" target="_blank" rel="noopener">Signal timing</a><a href="https://www.npa.go.jp/koutsuu/menkyo/at_gentei/report.pdf" target="_blank" rel="noopener">NPA checks</a><a href="https://tsuchikyo.menkira.jp/stage1/" target="_blank" rel="noopener">Hill starts</a></div></details>
 
-<p class="fine">Independent study guide · Routes, hazards and practice pauses are approximate. Follow posted signs and examiner directions.<br>Imagery: Esri World Imagery / Maxar and contributors · <a id="source" target="_blank" rel="noopener">Kanagawa Police course maps</a></p></div></div>
+<p class="fine">Independent study guide · Routes, hazards and practice pauses are approximate. Follow posted signs and examiner directions.<br>Imagery: Esri World Imagery / Maxar and contributors · <a id="source" target="_blank" rel="noopener">Kanagawa Police course maps</a>
+<img id="pageViews" hidden height="20" style="margin-top:12px;vertical-align:middle" alt="Page views" referrerpolicy="no-referrer" title="Online page loads, including refreshes · Powered by Hits">
+</p></div></div>
 <dialog id="sharing"><div class="row spread"><h2>Share practice</h2><button id="close">Close</button></div><p>Send the file to a learner. They can open it in a browser and practise all three courses offline.</p><button id="save" class="primary">Download practice file</button><p class="small">Your notes and progress stay out of the file.</p></dialog></div>
 <script>
 (()=>{
@@ -392,6 +394,13 @@ $('startover').onclick=()=>seek(0);
 $('leftjump').onclick=()=>{let list=events.filter(x=>x.type==='lsignal');let ev=list.find(x=>x.at>st.pos+1e-8)||list[0];$('zoom').checked=true;seek(ev.at)};
 $('hilljump').onclick=()=>{$('zoom').checked=true;seek(events.find(e=>e.type==='hillhold').at)};
 $('obstacle').onclick=()=>{$('zoom').checked=true;seek(events.find(e=>e.type==='avoid').at)};load(2);
+// Count one online visit per document, never course changes or downloaded copies.
+if(location.origin==='https://adkbbx.github.io'){
+ const badge=$('pageViews');
+ badge.onload=()=>{badge.hidden=false;badge.style.display='block'};
+ badge.onerror=()=>{badge.alt='Page views unavailable';badge.hidden=false;badge.style.display='block'};
+ badge.src='https://hits.sh/adkbbx.github.io/futamatagawa-driving-practice.svg?label=Page%20views&labelColor=223650&color=1451de';
+}
 })();
 </script>
 </body></html>
