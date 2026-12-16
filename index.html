@@ -54,7 +54,7 @@ html:has(#viewer.wide){overflow:hidden}
 @media(max-width:370px){.wide .controls{padding:0 8px 8px}.wide .buttons{gap:4px}.wide .buttons button{font-size:12px}.wide #wideCue{padding:10px 12px}.wide .float{gap:8px}}
 
 @media(orientation:landscape) and (min-width:550px){
- #viewer.wide{grid-template-columns:minmax(0,1fr) clamp(275px,36vw,415px);grid-template-rows:auto minmax(min-content,1fr) auto}
+ #viewer.wide{grid-template-columns:minmax(0,1fr) clamp(275px,36vw,415px);grid-template-rows:auto minmax(0,1fr) auto}
  .wide #map{grid-column:1;grid-row:1/4;align-self:stretch}
  .wide .float,.wide #wideCue,.wide .controls{grid-column:2}
  .wide .float{grid-row:1;gap:8px;padding-right:8px}
@@ -94,7 +94,30 @@ html:has(#viewer.wide){overflow:hidden}
 #viewer:not(.wide) .float{overflow:visible}
 #viewer.wide .float{flex-wrap:wrap}
 #wideLook{line-height:1.35}
-#viewer.wide #map{min-height:135px}
+/* Keep the map inside its grid cell; only the instructions may scroll. */
+#viewer.wide{box-sizing:border-box;overflow:hidden;min-height:0}
+#viewer.wide #map{contain:size;min-height:0;max-height:100%;max-width:100%;width:100%;height:100%}
+#viewer.wide #wideCue{min-height:0;overflow-y:auto;justify-content:safe center;overscroll-behavior:contain}
+#viewer.wide #wideCue>*{flex-shrink:0}
+#viewer.wide .controls{min-width:0;position:relative;z-index:2;background:var(--night);padding-bottom:max(8px,env(safe-area-inset-bottom))}
+#viewer.wide .buttons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+#viewer.wide #options{display:none}
+#viewer.wide #play{display:flex;align-items:center;justify-content:center;gap:5px;font-weight:700}
+#viewer.wide #play:before{content:"";width:0;height:0;border-block:6px solid transparent;border-left:9px solid currentColor}
+#viewer.wide #play[data-playing="true"]:before{box-sizing:border-box;width:10px;height:12px;border:0;border-inline:3px solid currentColor}
+@media(orientation:portrait),(max-width:549px){
+ #viewer.wide{grid-template-rows:auto minmax(0,1fr) fit-content(36dvh) auto}
+ #viewer.wide #wideCue{grid-row:3;max-height:36dvh}
+ #viewer.wide .controls{grid-row:4}
+}
+@media(orientation:landscape) and (min-width:550px){
+ #viewer.wide{grid-template-rows:auto minmax(0,1fr) auto}
+ #viewer.wide .controls{grid-column:2;grid-row:3}
+ #viewer.wide #map{grid-column:1;grid-row:1/4}
+ #viewer.wide #courseTag{display:none}
+}
+@media(max-width:365px){#viewer.wide #courseTag{display:none}}
+@media(max-height:440px){#viewer.wide .controls{padding:0 8px 4px}#viewer.wide #wideCue{padding:6px 10px}#viewer.wide .buttons button{font-size:13px}}
 @media(min-width:1000px) and (min-height:550px){#viewer.wide #wideCue{gap:22px;padding:26px}#wideTitle{font-size:26px}#wideStep{font-size:20px}#wideLook,#wideHint{font-size:17px}#hudCheck{padding-top:22px}.wide .controls{padding:8px 24px 22px}}
 
 #options,#phoneOptions{display:none}
@@ -349,7 +372,7 @@ const paper=routes.map(r=>r.map(t=>t[2]));
 $('aerial').onchange=()=>{const running=!!raf,prevHold=hold,prevAt=at,prevId=active?.id;halt();states.forEach((state,k)=>{let f=breaks(k,aerial),t=breaks(k,!aerial);state.pos=remap(state.pos,f,t);state.marks.forEach(m=>m.at=remap(m.at,f,t))});aerial=$('aerial').checked;load(course);if(active.id===prevId&&prevAt>=0){at=prevAt;renderChecks();hold=prevHold}if(running)startPlayback()};
 let course,st,paths,events,total,index,raf,last,serial=0;
 let hold=null;
-function halt(){hold=null;cancelAnimationFrame(raf);raf=0;last=0;$('play').textContent='Play'}
+function halt(){hold=null;cancelAnimationFrame(raf);raf=0;last=0;$('play').dataset.playing='false';$('play').textContent='Play'}
 function locate(pos){let d=pos*total,p=paths.find(x=>x.end>d+1e-6)||paths.at(-1);let a=Math.max(0,d-p.start);return [p,a,p.el.getPointAtLength(a)]}
 function rebuild(){
  events=paths.map((p,i)=>({at:p.start/total,id:'p'+i,name:p.name,type:p.type})).concat(st.marks).sort((a,b)=>a.at-b.at);
@@ -398,7 +421,7 @@ function rebuild(){
  }
  $('jump').replaceChildren();$('dots').replaceChildren();index=-1;
  events.forEach((e,i)=>{let o=document.createElement('option');o.value=i;o.textContent=(i+1)+'. '+e.name;$('jump').append(o);
- if(e.sign===undefined&&['rail','hill','hillhold','stop','pass'].includes(e.type)){let pt=locate(e.at)[2],dot=document.createElementNS(NS,'circle');dot.setAttribute('cx',pt.x);dot.setAttribute('cy',pt.y);dot.setAttribute('r',e.type==='hillhold'?13:9);$('dots').append(dot)}});
+ if(e.sign===undefined&&['rail','hill','hillhold','stop','pass'].includes(e.type)){let pt=locate(e.at)[2],dot=document.createElementNS(NS,'circle');dot.setAttribute('cx',pt.x);dot.setAttribute('cy',pt.y);dot.setAttribute('r',9);$('dots').append(dot)}});
  $('undo').disabled=!st.marks.length;draw()
 }
 function load(k){
@@ -531,7 +554,7 @@ function draw(){
    g=leaving?['D · Keep LEFT on through the turn',guide.lturn[1]]:['D · Full stop · Keep LEFT on',[...guide.stop[1],'Keep the left signal on. Check the left mirror and glance over your left shoulder. Face forward and recheck the junction.']];
  }
  $('signal').textContent=g[0];
- active=e;items=e.type==='stop'&&e.sign===undefined?['Find the stop line','Check rear-view mirror',...mini.stop]:e.name.startsWith('Confirm LEFT')?['Confirm the left signal is on when due','Check rear-view mirror','Check left mirror','Glance back over your LEFT shoulder','Look ahead and check the crossing']:mini[e.type];
+ $('wideCue').scrollTop=0;active=e;items=e.type==='stop'&&e.sign===undefined?['Find the stop line','Check rear-view mirror',...mini.stop]:e.name.startsWith('Confirm LEFT')?['Confirm the left signal is on when due','Check rear-view mirror','Check left mirror','Glance back over your LEFT shoulder','Look ahead and check the crossing']:mini[e.type];
  if(course===0&&e.id==='p1')items=['Look ahead for the railway turn','Check the rear-view mirror'];
  if(course===0&&e.id==='p4')items=['Check the junction and stop lines','Check rear-view mirror','Check right mirror','Glance back over your RIGHT shoulder','Face forward. Yield to oncoming traffic','Check for pedestrians and cyclists','Turn right slowly when clear','Straighten and cancel the right signal','Prepare to stop before the tracks'];
  if(railExit&&!leaving)items=[...mini.stop,'Check left mirror','Glance back over your LEFT shoulder','Face forward. Turn left only when clear'];
@@ -548,6 +571,7 @@ function draw(){
 }
 function seek(x){reviewing=-1;index=-1;halt();st.pos=x;draw()}
 function startPlayback(){
+ $('play').dataset.playing='true';
  $('play').textContent='Pause';
  raf=requestAnimationFrame(tick)
 }
@@ -622,7 +646,7 @@ function wideMode(on){
    }
  }
  expand.focus({preventScroll:true});
- viewer.classList.toggle('wide',on);placeOptions();
+ viewer.classList.toggle('wide',on);placeOptions();viewer.scrollTop=0;
  expand.title=on?'Exit full screen':'Full screen';
  expand.setAttribute('aria-label',expand.title);
  expand.setAttribute('aria-pressed',String(on));
