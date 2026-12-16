@@ -6,19 +6,112 @@
 main{display:grid;grid-template-columns:minmax(0,1.23fr) minmax(0,1fr);gap:22px;align-items:start}.panel{min-width:0;background:white;border-radius:20px;border:1px solid var(--border);box-shadow:0 4px 16px #1d335006;overflow:hidden}.mapbox{position:relative;background:#27322f}#map{display:block;width:100%;height:clamp(395px,46vw,553px);cursor:crosshair;touch-action:pan-y}#map.paper{background:white}.float{position:absolute;right:12px;top:12px;background:white;border-radius:9px;box-shadow:0 1px 8px #0002;padding:0 10px;gap:6px}.float label{min-height:40px;color:var(--ink)}label{display:flex;align-items:center;gap:6px}input[type=checkbox]{width:17px;height:17px;margin:0;flex-shrink:0}.controls{padding:14px 18px}.controls input[type=range]{flex:1;width:0;min-width:80px;height:24px;margin:0}output{font-size:14px;font-variant-numeric:tabular-nums}.buttons{margin-top:9px}.buttons button{flex:1}.buttons label{margin-left:6px}.coach{padding:22px;display:grid;gap:15px}.eyebrow{font-size:12px;letter-spacing:1.45px;text-transform:uppercase;font-weight:750;color:var(--blue)}h2{font-size:24px;line-height:1.22;letter-spacing:-.65px}#directLook{margin-top:8px;font-size:15px;font-weight:700;color:#153460;line-height:1.4}#signal{font-size:15px;font-weight:650;color:#1646aa;margin-top:8px}.focus{background:#eef4ff;border-radius:15px;padding:20px}.ticks{display:flex;gap:4px;margin:12px 0 18px}.ticks i{height:5px;flex:1;background:#d0ddf7;border-radius:4px}.ticks .on{background:var(--blue)}#cue{font-size:clamp(23px,2vw,29px);font-weight:710;letter-spacing:-.7px;line-height:1.24;min-height:2.6em}#peek{min-height:2.9em;margin:10px 0 16px}#done{flex:1}.focus button{min-height:46px}.link{border:0;color:var(--blue);background:none;min-height:32px;padding:4px}#steps{list-style:none;padding:0}#steps label{padding:10px 0;gap:11px;color:var(--ink);font-size:16px}#steps input:checked+span{color:var(--mute);text-decoration:line-through}details{border-top:1px solid var(--border);padding:13px 0}summary{font-weight:600;color:var(--ink)}details p,details ol,details .row,details .viz-row,details .viz-controls,textarea{margin-top:12px}textarea,#jump{width:100%}.tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.tools button{padding:8px 3px}.under{padding:12px 0}.viz-row,.viz-controls{display:flex;gap:10px;flex-wrap:wrap}#context:empty{display:none}#detailsText li{margin-bottom:9px}.fine{font-size:13px;color:var(--mute);margin:14px 0 30px}dialog{border:0;border-radius:18px;max-width:min(420px,92%);padding:24px;color:inherit}dialog::backdrop{background:#0d1e3c70}dialog p{margin:14px 0}#car{filter:drop-shadow(0 2px 4px #0009)}[hidden]{display:none!important}
 @media(max-width:850px){main{grid-template-columns:1fr;gap:12px}.wrap{width:min(95%,660px)}.top{margin:14px auto}.coach{padding:16px;gap:11px}#map{height:clamp(240px,42svh,410px)}.controls{padding:9px 12px}.buttons{margin-top:4px;gap:6px}.buttons button{padding:7px}.buttons label{font-size:13px}.focus{padding:14px}nav{min-height:58px}.switch{width:100%}.switch button{flex:1;padding:6px}.float{top:7px;right:7px}.float label{min-height:34px;font-size:13px}.top small{display:none}#cue{min-height:0}.under{padding:5px}.brand{font-size:17px}nav button{padding:6px 10px}#peek{min-height:0}h2{font-size:21px}}
 @media(max-width:420px){nav a{display:none}.buttons label{margin:0}.buttons button{font-size:13px;padding:5px}.buttons label{font-size:12px}.buttons{gap:4px}.controls{padding:8px}.brand{gap:6px}}
+
+:root{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;--blue:#1256e8}
+button,input,label{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button{transition:background-color .16s,box-shadow .16s}
+button:active:not(:disabled){filter:brightness(.92)}
+button:focus-visible,input:focus-visible{outline:3px solid #429bff;outline-offset:2px}
+#viewer{box-shadow:0 8px 32px #1327430b}
+#expand,.float{background:#fffffff5;backdrop-filter:blur(16px);box-shadow:0 2px 10px #0b21342b;border:1px solid #ffffffa1;border-radius:14px;top:10px}
+#expand{position:absolute;left:10px;display:grid;place-items:center;width:44px;height:44px;padding:0;color:var(--ink)}
+#expand svg{width:21px;height:21px}
+.float{right:10px;gap:10px;padding:0 12px}
+.float label,.buttons label{min-height:44px;font-weight:600}
+.buttons button{min-height:44px}
+#expand .closeIcon,.wide #expand .openIcon,#wideCue,#courseTag{display:none}
+.wide #expand .closeIcon,.wide #courseTag{display:block}
+html:has(#viewer.wide){overflow:hidden}
+#viewer.wide{--night:#0c1626;--ice:#7fe5d5;position:fixed;inset:0;z-index:9999;width:100%;height:100vh;height:100dvh;border:0;border-radius:0;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);background:var(--night);color:#f5f8ff;accent-color:#66aaff;overflow:auto}
+.wide .mapbox{display:contents}
+.wide .float{position:relative;inset:auto;grid-row:1;box-shadow:none;background:transparent;border:0;justify-content:flex-end;padding:4px 12px 4px 58px;gap:12px}
+.wide .float label,.wide .buttons label{color:#dbe5f5;font-size:13px;gap:4px}
+.wide input[type=checkbox]{margin:0;width:17px;height:17px}
+.wide #expand{position:absolute;left:6px;top:4px;background:#203047;border:0;box-shadow:none;color:white}
+#courseTag{margin-right:auto;font-size:13px;letter-spacing:.02em;font-weight:700}
+.wide #map{height:100%;min-height:0;grid-row:2;background:#22312e}
+.wide #map.paper{background:white}
+.wide #wideCue{display:flex;flex-direction:column;gap:9px;justify-content:center;padding:16px 18px 10px;background:linear-gradient(145deg,#172943,var(--night) 80%);border-top:1px solid #ffffff25;line-height:1.28}
+#hudTop,#hudCheck{display:flex;align-items:center;gap:12px}
+#hudTop{min-height:56px}
+#hudIcon{width:46px;height:46px;flex:none;border-radius:15px;background:#7fe5d51a;color:var(--ice);padding:9px}
+#hudIcon[data-stop="true"]{background:#ff807a22;color:#ff9287}
+#wideTitle{display:block;letter-spacing:-.025em;font-size:clamp(17px,4.8vw,22px);font-weight:700;text-wrap:balance}
+#wideHint{display:block;font-size:14px;color:var(--ice);font-weight:600;margin-top:3px}
+#wideLook{font-size:15px;font-weight:650;color:#ffda92}
+#wideLook:empty{display:none}
+#hudCheck{border-top:1px solid #ffffff1f;padding-top:10px;min-height:74px}
+#wideStep{font-size:16px;font-weight:550}
+#wideCount{display:block;font-size:11px;letter-spacing:.11em;font-weight:700;color:#a4bbda;margin-bottom:3px}
+#wideDone{margin-left:auto;background:#243955;border:1px solid #ffffff21;border-radius:13px;color:white;padding:6px 11px;font-size:13px;min-height:46px;flex:none}
+.wide .controls{padding:0 16px 12px}
+.wide .controls input[type=range]{height:34px}
+.wide output{color:#bed0ec;font-size:13px}
+.wide .buttons{gap:7px;margin-top:2px}
+.wide .buttons button{border:0;color:white;background:#203048;padding:4px;font-size:14px;border-radius:14px;min-height:46px}
+.wide .buttons #play{background:#2268ee;box-shadow:inset 0 1px #ffffff30}
+.wide .buttons label{margin:0;font-size:12px}
+@media(max-width:370px){.wide .controls{padding:0 8px 8px}.wide .buttons{gap:4px}.wide .buttons button{font-size:12px}.wide #wideCue{padding:10px 12px}.wide .float{gap:8px}}
+
+@media(orientation:landscape) and (min-width:550px){
+ #viewer.wide{grid-template-columns:minmax(0,1fr) clamp(275px,36vw,415px);grid-template-rows:auto minmax(min-content,1fr) auto}
+ .wide #map{grid-column:1;grid-row:1/4;align-self:stretch}
+ .wide .float,.wide #wideCue,.wide .controls{grid-column:2}
+ .wide .float{grid-row:1;gap:8px;padding-right:8px}
+ .wide .float label{font-size:12px}
+ .wide #wideCue{grid-row:2}
+ .wide .controls{grid-row:3}
+ .wide .buttons{display:grid;grid-template-columns:repeat(3,1fr)}
+ .wide .buttons label{grid-column:1/-1;justify-content:center}
+}
+@media(orientation:landscape) and (max-height:500px){
+ .wide #wideCue{padding:6px 12px;gap:5px}
+ #wideTitle{font-size:16px}
+ #wideLook,#wideStep{font-size:14px}
+ #wideHint{font-size:12px}
+ #hudTop,#hudCheck{gap:8px;min-height:0}
+ #hudCheck{padding-top:5px;min-height:58px}
+ #hudIcon{height:36px;width:36px;padding:6px;border-radius:11px}
+ .wide .controls{padding:0 10px 3px}
+ .wide .buttons{row-gap:0}
+ .wide .controls input[type=range]{height:28px}
+}
+@media(max-height:550px) and (orientation:portrait){.wide #map{min-height:155px}}
+
+#viewer:not(.wide) #expand{position:absolute;z-index:1;top:0;left:auto;right:calc(100% + 8px)}
+#viewer:not(.wide) .float{position:absolute}
+.wide .float{backdrop-filter:none}
+.wide #map{overflow:hidden;min-width:0}
+#viewer.wide #play{background:#1557da}
+#wideDone{max-width:38%;overflow-wrap:anywhere}
+#hudCheck>div,#hudTop>div{min-width:0;overflow-wrap:anywhere}
+.wide .float label,.wide .buttons label{min-height:44px}
+#viewer.wide .buttons button{min-width:48px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media(forced-colors:active){button,#wideCue{border:1px solid ButtonText!important}}
+@media(max-width:360px){.brand{font-size:16px}#share{padding:5px 8px}.switch button{font-size:13px}}
+@media(max-width:600px){.switch button,button.link,.tools button,summary{min-height:44px}.float label{font-size:14px}}
+#viewer:not(.wide) .float{overflow:visible}
+#viewer.wide .float{flex-wrap:wrap}
+#wideLook{line-height:1.35}
+#viewer.wide #map{min-height:135px}
+@media(min-width:1000px) and (min-height:550px){#viewer.wide #wideCue{gap:22px;padding:26px}#wideTitle{font-size:26px}#wideStep{font-size:20px}#wideLook,#wideHint{font-size:17px}#hudCheck{padding-top:22px}.wide .controls{padding:8px 24px 22px}}
 </style></head><body><div id="futamata-at">
 <header><nav class="wrap"><div class="brand row"><span class="logo"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="M4 23L9 3M22 23L17 3M13 4V8M13 12V16M13 20V24" fill="none" stroke="white" stroke-width="2.5"/></svg></span>Futamatagawa</div><div class="row"><a id="official" target="_blank" rel="noopener">Official PDF</a><button id="share">Share practice</button></div></nav></header>
 <div class="wrap"><div class="row spread top"><div><h1>Driving test practice</h1><small>Foreign licence conversion · Automatic car (AT) · 二俣川</small></div><div class="switch" id="tabs"><button>Course 1</button><button>Course 2</button><button>Course 3</button></div></div>
-<main><section class="panel"><div class="mapbox"><svg id="map" class="ftmap cursor-interaction" role="img" aria-label="Course map with reported stops for this approach. Select a location to review it." viewBox="0 0 1125 794">
+<main><section class="panel" id="viewer" aria-label="Driving practice map and controls"><div class="mapbox"><svg id="map" class="ftmap cursor-interaction" role="img" aria-label="Course map with reported stops for this approach. Select a location to review it." viewBox="0 0 1125 794">
 <image id="ortho" width="1280" height="1280" transform="translate(50 0) scale(2.1) rotate(-18.5) translate(-467 -353)"/>
 <image id="page" width="1125" height="794" preserveAspectRatio="none"/>
 <g id="lines" fill="none" stroke="var(--viz-series-1)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"></g>
 <g id="dots" fill="var(--primary)" stroke="var(--primary-foreground)" stroke-width="3"></g>
 <g id="tomarePins"></g>
 <g id="car" pointer-events="none"><circle r="8" fill="var(--primary)" stroke="var(--primary-foreground)" stroke-width="2"/><path d="M-6 -6 L8 0 -6 6 -3 0Z" fill="var(--primary-foreground)"/></g>
-<g id="baymark" pointer-events="none"><path d="M508 916V946" stroke="white" stroke-width="8"/><path d="M508 916V946" stroke="#b71328" stroke-width="4"/></g><g id="blocks" stroke="white" stroke-width="2" fill="#d24b00"><rect x="74" y="146" width="14" height="22" rx="2"/><rect x="1098" y="414" width="14" height="22" rx="2"/><path d="M74 159l14 -9M74 166l14 -9M1098 427l14 -9M1098 434l14 -9"/></g></svg><div class="float row"><label><input id="aerial" type="checkbox" checked>Aerial</label><label><input id="zoom" type="checkbox">Zoom</label></div></div>
-<div class="controls"><div class="row"><input id="progress" type="range" min="0" max="10000" value="0" aria-label="Route position"><output id="pct"></output></div>
-<div class="buttons"><button id="prev">Previous</button><button id="play" class="primary">Play</button><button id="next">Next</button><label><input type="checkbox" id="pause" checked>Auto-pause</label></div></div></section>
+<g id="baymark" pointer-events="none"><path d="M508 916V946" stroke="white" stroke-width="8"/><path d="M508 916V946" stroke="#b71328" stroke-width="4"/></g><g id="blocks" stroke="white" stroke-width="2" fill="#d24b00"><rect x="74" y="146" width="14" height="22" rx="2"/><rect x="1098" y="414" width="14" height="22" rx="2"/><path d="M74 159l14 -9M74 166l14 -9M1098 427l14 -9M1098 434l14 -9"/></g></svg><div class="float row"><button id="expand" aria-label="Full screen" title="Full screen" aria-pressed="false"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" fill="none" aria-hidden="true"><path class="openIcon" d="M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15"/><path class="closeIcon" d="M5 5L19 19M19 5L5 19"/></svg></button><span id="courseTag"></span><label><input id="aerial" type="checkbox" checked>Aerial</label><label><input id="zoom" type="checkbox">Zoom</label></div></div>
+<div id="wideCue">
+<div id="hudTop" aria-live="polite" aria-atomic="true"><svg id="hudIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path id="hudPath"/></svg><div><strong id="wideTitle"></strong><span id="wideHint"></span></div></div>
+<div id="wideLook"></div>
+<div id="hudCheck"><div role="status" aria-atomic="true"><span id="wideCount"></span><span id="wideStep"></span></div><button id="wideDone">Next check</button></div></div><div class="controls"><div class="row"><input id="progress" type="range" min="0" max="10000" value="0" aria-label="Route position"><output id="pct" aria-live="off"></output></div>
+<div class="buttons"><button id="prev" aria-label="Previous manoeuvre">Previous</button><button id="play" class="primary">Play</button><button id="next" aria-label="Next manoeuvre">Next</button><label><input type="checkbox" id="pause" checked>Auto-pause</label></div></div></section>
 <section class="panel coach"><div class="row spread"><span class="eyebrow" id="stage"></span><button class="link" id="mode">All checks</button></div>
 <div><h2 id="action"></h2><div id="signal"></div><div id="directLook" hidden></div></div>
 <div class="focus" id="focus" aria-live="polite"><div class="eyebrow" id="counter"></div><div class="ticks" id="ticks"></div><div id="cue"></div><div class="small" id="peek"></div><div class="row"><button id="back">Back</button><button class="primary" id="done">Next check</button></div></div>
@@ -27,14 +120,14 @@ main{display:grid;grid-template-columns:minmax(0,1.23fr) minmax(0,1fr);gap:22px;
 <div class="tools"><button id="startover">Start</button><button id="stopjump">Next stop</button><button id="leftjump">Next left</button><button id="rightjump">Next right</button><button id="hilljump">Hill</button><button id="railjump">Railway</button><button id="obstacle">Obstacle</button></div>
 <div><details><summary>Full instructions</summary><ol id="detailsText"></ol></details>
 <details><summary>My notes</summary><textarea id="note" placeholder="Add a landmark for this step. Session only." aria-label="Personal notes"></textarea></details></div></section></main>
-<div class="under"><details><summary>Map key &amp; stop signs</summary><p id="overview"></p><p>Yellow: route · Orange: signal · Cyan: position · Green: left · Pink: right</p><p>Striped blocks: obstacles · Red bar: start / finish · Red triangle: 止まれ (stop)</p><div class="row"><select class="form-select" id="signs"><option value="-1">Choose a stop sign</option></select><a id="google" target="_blank" rel="noopener">Google Maps</a></div><p>Auto-pause on: resume each manoeuvre yourself. Off: playback continues automatically after brief stops and shows each railway check in turn. The approach and stop line are estimates. Tap the line or drag the slider. Use the manoeuvre menu where routes overlap. Switch off Aerial to see the official diagram.</p></details>
+<div class="under"><details><summary>Map key &amp; stop signs</summary><p id="overview"></p><p>Yellow: route · Orange: signal · Cyan: position · Green: left · Pink: right</p><p>Striped blocks: obstacles · Red bar: start / finish · Red triangle: 止まれ (stop)</p><div class="row"><select class="form-select" id="signs" aria-label="Choose a stop sign"><option value="-1">Choose a stop sign</option></select><a id="google" target="_blank" rel="noopener">Google Maps</a></div><p>Auto-pause on: resume each manoeuvre yourself. Off: playback continues automatically after brief stops and shows each railway check in turn. The approach and stop line are estimates. Tap the line or drag the slider. Use the manoeuvre menu where routes overlap. Switch off Aerial to see the official diagram.</p></details>
 <details><summary>How to judge 30 m and keep left</summary>
 <p>Picture six 5 m cars parked nose to tail. That is only a rough guide. On a course walk, ask which fixed feature is 30 m before each junction and record it above. The PDF has no distance scale.</p>
 <p>Signal 30 m before a turn. If you need to move sideways first, signal about 3 seconds before that move. Start early enough for both and keep the same signal through the turn. The 3 seconds are not a way to measure 30 m.</p>
 <p>Move close to the left edge only after checking for cyclists. Keep safe clearance for the rear wheel, which tracks inside the front wheel. Do not aim for zero gap or swing right before turning.</p></details>
 <details><summary>Practise an obstacle or add a stop</summary>
 <p class="text-small">Both reported obstacles are shown on the aerial map. Tap the approach on the map, choose a task and add it. Notes and changes last while this map stays open.</p>
-<div class="viz-controls"><label class="form-label">Task<select class="form-select" id="kind"><option value="pass">Obstacle on left</option><option value="stop">止まれ · Stop</option><option value="hill">Hill start</option><option value="rail">Railway</option><option value="left">Left turn</option><option value="right">Right turn</option></select></label><button class="btn" id="add">Add here</button><button class="btn" id="undo">Undo last addition</button></div>
+<div class="viz-controls"><label class="form-label">Task<select class="form-select" id="kind" aria-label="Practice manoeuvre type"><option value="pass">Obstacle on left</option><option value="stop">止まれ · Stop</option><option value="hill">Hill start</option><option value="rail">Railway</option><option value="left">Left turn</option><option value="right">Right turn</option></select></label><button class="btn" id="add">Add here</button><button class="btn" id="undo">Undo last addition</button></div>
 <ol id="passList" class="ftlist"></ol></details>
 <details><summary>Map and practice sources</summary><p>Kanagawa Prefectural Police supplies the maps and red arrows. The checkpoint names, highlights and checklists are study aids. Hill and rail locations use learner observations, matched to the other routes. Stop markers are learner reports, not official stopping points. Use the actual signs, lines, car controls and examiner directions.</p>
 <div class="viz-row"><a href="https://www.police.pref.saga.jp/koutsu/yokaromon/_7215.html?media=pc" target="_blank" rel="noopener">Signal timing</a><a href="https://www.npa.go.jp/koutsuu/menkyo/at_gentei/report.pdf" target="_blank" rel="noopener">NPA checks</a><a href="https://tsuchikyo.menkira.jp/stage1/" target="_blank" rel="noopener">Hill starts</a></div></details>
@@ -179,14 +272,28 @@ function isStopPoint(e){return e?.sign!==undefined||e?.type==='rail'}
 function renderChecks(){
  const last=at===items.length-1;
  $('counter').textContent='Check '+(at+1)+' of '+items.length;
+ const isStop=isStopPoint(active)||active.type==='hillhold';
+ const dir=['lturn','left','lalign','lsignal','lhold'].includes(active.type)?-1:['commit','right','prepare','position'].includes(active.type)?1:0;
+ $('courseTag').textContent='Course '+(course+1);
+ $('hudIcon').dataset.stop=String(isStop);
+ $('hudPath').setAttribute('d',isStop?'M8 2H16L22 8V16L16 22H8L2 16V8ZM12 7V13M12 17H12.1':dir?'M6 21V12Q6 8 10 8H20M15 3L20 8L15 13':'M12 21V3M5 10L12 3L19 10');
+ $('hudPath').setAttribute('transform',dir<0?'translate(24 0) scale(-1 1)':'');
+ if($('wideTitle').textContent!==active.name||$('wideHint').textContent!==$('signal').textContent){
+   $('wideTitle').textContent=active.name;
+   $('wideHint').textContent=$('signal').textContent;
+ }
+ $('wideLook').textContent=$('directLook').hidden?'':'Glance back over your '+(dir<0?'LEFT':'RIGHT')+' shoulder. Face forward.';
+ $('wideCount').textContent='CHECK '+(at+1)+' OF '+items.length;
+ $('wideStep').textContent=items[at];
  $('cue').textContent=items[at];$('peek').textContent=last?(reviewing>=0?'Return to your route':events[index+1]?'Next: '+events[index+1].name:'End of course'):'Then: '+items[at+1];
  $('done').textContent=!last?'Next check':isStopPoint(active)?'Resume route':reviewing>=0?'Resume route':events[index+1]?'Next manoeuvre':'Finish practice';
+ $('wideDone').textContent=$('done').textContent;
  $('back').disabled=at===0;$('ticks').replaceChildren();$('steps').replaceChildren();
  items.forEach((v,i)=>{let bar=document.createElement('i');bar.className=i<=at?'on':'';$('ticks').append(bar);
  const li=document.createElement('li'),label=document.createElement('label'),input=document.createElement('input'),span=document.createElement('span'),key=active.id+':'+i;input.type='checkbox';input.checked=!!st.checks[key];input.onchange=()=>{st.checks[key]=input.checked};span.textContent=v;label.append(input,span);li.append(label);$('steps').append(li)})
 }
 $('mode').onclick=()=>{showAll=!showAll;$('focus').hidden=showAll;$('steps').hidden=!showAll;$('mode').textContent=showAll?'One at a time':'All checks';if(!showAll){at=items.findIndex((v,i)=>!st.checks[active.id+':'+i]);if(at<0)at=items.length-1;renderChecks()}};
-$('done').onclick=()=>{halt();if(at<0)return seek(0);st.checks[active.id+':'+at]=true;if(at+1<items.length){at++;renderChecks()}else if(reviewing>=0)review(-1);else if(isStopPoint(active))$('play').onclick();else if(events[index+1])$('next').onclick();else{seek(1);$('cue').textContent='Practice complete';$('done').textContent='Start again';$('peek').textContent='';at=-1}};
+$('done').onclick=()=>{halt();if(at<0)return seek(0);st.checks[active.id+':'+at]=true;if(at+1<items.length){at++;renderChecks()}else if(reviewing>=0)review(-1);else if(isStopPoint(active))$('play').onclick();else if(events[index+1])$('next').onclick();else{seek(1);$('cue').textContent='Practice complete';$('done').textContent='Start again';$('peek').textContent='';at=-1;$('wideStep').textContent='Practice complete';$('wideCount').textContent='FINISH';$('wideDone').textContent='Start again'}};
 $('back').onclick=()=>{halt();if(at>0){at--;st.checks[active.id+':'+at]=false;renderChecks()}};
 $('railjump').onclick=()=>{$('zoom').checked=true;seek(events.find(e=>e.type==='rail').at)};
 $('share').onclick=()=>{$('sharing').showModal();halt()};$('close').onclick=()=>$('sharing').close();
@@ -198,7 +305,7 @@ function breaks(k,airMode){let out=[0],end;routes[k].forEach((r,i)=>{let p=docum
 
 $('ortho').setAttribute('href',air);
 const paper=routes.map(r=>r.map(t=>t[2]));
-$('aerial').onchange=()=>{halt();states.forEach((state,k)=>{let f=breaks(k,aerial),t=breaks(k,!aerial);state.pos=remap(state.pos,f,t);state.marks.forEach(m=>m.at=remap(m.at,f,t))});aerial=$('aerial').checked;load(course)};
+$('aerial').onchange=()=>{const running=!!raf,prevHold=hold,prevAt=at,prevId=active?.id,prevWaiting=waiting;halt();states.forEach((state,k)=>{let f=breaks(k,aerial),t=breaks(k,!aerial);state.pos=remap(state.pos,f,t);state.marks.forEach(m=>m.at=remap(m.at,f,t))});aerial=$('aerial').checked;load(course);if(active.id===prevId&&prevAt>=0){at=prevAt;renderChecks();hold=prevHold;waiting=prevWaiting}if(running)startPlayback()};
 let course,st,paths,events,total,index,raf,last,serial=0;
 let hold=null,waiting=false;
 function halt(){hold=null;waiting=false;cancelAnimationFrame(raf);raf=0;last=0;$('play').textContent='Play'}
@@ -294,6 +401,23 @@ function review(i){
  reviewing=i;index=-1;draw()
 }
 $('signs').onchange=()=>review(+$('signs').value);
+let lastPinZoom;
+function positionPins(e){lastPinZoom=$('zoom').checked;
+ pins.forEach((pin,i)=>{
+   const selected=e.sign===i,zoom=$('zoom').checked;
+   const scale=zoom ? 0.5 : 0.96;
+   // Below the railway on Course 3, pin the triangle tip (0,29) to the stop.
+   const direct=course===2 && i===3;
+   const [dx,dy]=[[-51,-17],[0,-56],[43,12],direct?[0,-29]:[34,-43],[0,-55],[52,-15]][i];
+   pin.children[1].style.display=pin.children[3].style.display=direct?'none':'';
+   pin.children[1].setAttribute('stroke-width',3.5*scale);
+   pin.children[3].setAttribute('r',6*scale);
+   pin.children[3].setAttribute('stroke-width',2.5*scale);
+   pin.style.opacity=e.sign===undefined||selected?'1':'.55';
+   pin.children[1].setAttribute('d','M0 0 L'+dx*scale+' '+dy*scale);
+   pin.children[2].setAttribute('transform','scale('+scale+') translate('+dx+' '+dy+')');
+ });
+}
 function draw(){
  $('blocks').style.display=$('baymark').style.display=$('tomarePins').style.display=aerial?'':'none';
  $('signs').value=reviewing>=0?reviewing:(events.find(v=>v.sign!==undefined&&Math.abs(v.at-st.pos)<1e-8)?.sign??-1);
@@ -309,12 +433,16 @@ function draw(){
  $('google').href='https://www.google.com/maps/@?api=1&map_action=map&center='+lat.toFixed(7)+'%2C'+lon.toFixed(7)+'&zoom=20&basemap=satellite';
  $('car').setAttribute('transform','translate('+pt.x+' '+pt.y+') rotate('+Math.atan2(b.y-c.y,b.x-c.x)*180/Math.PI+')');
  $('map').setAttribute('viewBox',$('zoom').checked?[Math.max(0,Math.min(765,pt.x-180)),Math.max(-45,Math.min(aerial?745:540,pt.y-127)),360,254].join(' '):(aerial?'0 -45 1125 1044':'0 0 1125 794'));
+ if($('zoom').checked&&$('viewer').classList.contains('wide')&&window.innerHeight>window.innerWidth){
+   const w=300,h=390;
+   $('map').setAttribute('viewBox',[Math.max(0,Math.min(1125-w,pt.x-w/2)),Math.max(aerial?-45:0,Math.min((aerial?999:794)-h,pt.y-h/2)),w,h].join(' '))
+ }
  if(reviewing>=0)$('map').setAttribute('viewBox',[Math.max(0,Math.min(885,xx-120)),Math.max(-45,Math.min(830,yy-85)),240,169].join(' '));
  if(aerial&&reviewing<0&&!$('zoom').checked&&st.pos===0)$('map').setAttribute('viewBox','0 -45 1125 1044');
- $('progress').value=Math.round(pos*10000);$('pct').textContent=(100*pos).toFixed(1)+'%';
+ $('progress').setAttribute('aria-valuetext',(pos*100).toFixed(1)+' percent');$('progress').value=Math.round(pos*10000);$('pct').textContent=(100*pos).toFixed(1)+'%';
  let n=events.findLastIndex(e=>e.at<=pos+1e-9);$('next').disabled=pos>=1;$('prev').disabled=pos===0;
  $('car').setAttribute('transform',$('car').getAttribute('transform')+' scale('+($('zoom').checked?1.15:2.35)+')');const soon=events[n+1];if(raf&&isStopPoint(soon)&&soon.at-pos<.015){$('upcoming').textContent='Stop ahead · Check rear-view mirror and slow down'}const leaving=isStopPoint(events[n])&&pos>events[n].at+1e-8;
- if(n===index&&!(leaving&&isStopPoint(active)&&reviewing<0))return;index=n;let e=reviewing<0?(leaving?{type:'road',name:events[n].type==='rail'?'Cross steadily in D':'Continue when clear',id:'afterStop'+n}:events[n]):{name:'止まれ · '+signs[reviewing][2],id:'sign'+reviewing,type:'stop'},g=guide[e.type];
+ if(n===index&&!(leaving&&isStopPoint(active)&&reviewing<0)){if(active&&lastPinZoom!==$('zoom').checked)positionPins(active);return;}index=n;let e=reviewing<0?(leaving?{type:'road',name:events[n].type==='rail'?'Cross steadily in D':'Continue when clear',id:'afterStop'+n}:events[n]):{name:'止まれ · '+signs[reviewing][2],id:'sign'+reviewing,type:'stop'},g=guide[e.type];
  paths.forEach(x=>{let color={avoid:'#ff8b00',backleft:'#00eeff',prepare:'#ff8b00',position:'#00eeff',commit:'#ff82c8',lsignal:'#ff8b00',lalign:'#00eeff',lhold:'#b5f9ed',lturn:'#76ff84'}[x.type];x.el.style.opacity=x===p?'1':(aerial?(color?'.97':'.66'):'0');x.el.setAttribute('stroke',color||(aerial?'#ffde47':'var(--viz-series-1)'));x.el.setAttribute('stroke-width',x===p?'6':color?'4.5':'3')});
  $('next').textContent=e.type==='hillhold'?'Restart uphill':'Next';$('jump').value=n;$('action').textContent=e.name;
  const side=({commit:'RIGHT',right:'RIGHT',lturn:'LEFT',left:'LEFT'})[e.type];
@@ -323,20 +451,7 @@ function draw(){
  $('signal').textContent=g[0];$('upcoming').textContent='Step '+(n+1)+' of '+events.length+' · '+(events[n+1]?'Next: '+events[n+1].name:'End of route');
  $('context').textContent=['avoid','backleft'].includes(e.type)?(course===2?'After 2, before 1 · ':'Between 22 and 21 · ')+'Reported obstacle. The passing line is illustrative. Stop only if needed for safety.':['hillhold','hillgo'].includes(e.type)?((course===2?'Reported uphill point · 3 → 2. ':'Opposite approach · stop where directed. ')+'Manual handbrake shown. Follow the examiner’s instructions for this car.'):e.type==='finish'&&aerial?'Lower road · return to the marked bay.':e.type==='start'?(aerial?(course===2?'Marked bay → left along the lower road → entrance.':'Confirm the entrance on site.'):'Official diagram · departure bay shown.'):e.name.includes('into S-curve')&&course!==0?'Driving down the map ↓ means the left kerb is on screen right →. The marked shift is illustrative.':['prepare','position','commit'].includes(e.type)?'Practice phases only. Follow actual markings and any designated turn lane. The colour changes are not measured signal points.':e.id.startsWith('m')?'Practice marker':e.type==='hill'?(course===2?'Reverse direction from Courses 1 and 2. Confirm where to stop uphill.':'Reported hill section. Stop where instructed.'):e.type==='rail'?'Reported crossing. Use the actual stop line.':e.type==='stop'?'Reported near departure. The exact line is not marked on the PDF.':'';
  if(e.type==='lsignal'&&course===2&&e.name.startsWith('Confirm'))g=['D · LEFT for the turn',['If the left indicator is already on for the return and the turn signal is due, keep it on. Otherwise signal at the appropriate point.','Check the centre mirror, left mirror and left shoulder before closing the gap. Look ahead and check the crossing.']];$('signal').textContent=g[0];if(e.sign!==undefined){$('signs').value=e.sign;$('context').textContent='Practice stop · Check the actual sign and stop line.';g=['D · Full stop before the line',guide.stop[1]]}
- pins.forEach((pin,i)=>{
-   const selected=e.sign===i,zoom=$('zoom').checked;
-   const scale=zoom ? 0.5 : 0.96;
-   // Below the railway on Course 3, pin the triangle tip (0,29) to the stop.
-   const direct=course===2 && i===3;
-   const [dx,dy]=[[-51,-17],[0,-56],[43,12],direct?[0,-29]:[34,-43],[0,-55],[52,-15]][i];
-   pin.children[1].style.display=pin.children[3].style.display=direct?'none':'';
-   pin.children[1].setAttribute('stroke-width',3.5*scale);
-   pin.children[3].setAttribute('r',6*scale);
-   pin.children[3].setAttribute('stroke-width',2.5*scale);
-   pin.style.opacity=e.sign===undefined||selected?'1':'.55';
-   pin.children[1].setAttribute('d','M0 0 L'+dx*scale+' '+dy*scale);
-   pin.children[2].setAttribute('transform','scale('+scale+') translate('+dx+' '+dy+')');
- });
+ positionPins(e);
  $('play').textContent=raf?'Pause':isStopPoint(e)?'Resume':'Play';
  if(reviewing>=0){$('context').textContent='Reported location. Check which approach the sign faces and where the actual stop line is.';$('upcoming').textContent='Route paused · Play resumes from '+$('pct').textContent;}
  $('add').disabled=reviewing>=0;
@@ -392,7 +507,7 @@ tabs.forEach((b,k)=>b.onclick=()=>load(k));
 $('play').onclick=()=>{if(reviewing>=0)review(-1);if(raf)return halt();if(st.pos===1)seek(0);waiting=false;startPlayback()};
 $('prev').onclick=()=>seek(events[Math.max(0,index-1)].at);$('next').onclick=()=>seek(events[index+1]?.at??1);
 $('jump').onchange=()=>seek(events[+$('jump').value].at);$('progress').oninput=()=>seek(+$('progress').value/10000);
-$('zoom').onchange=()=>review(-1);$('note').oninput=()=>st.notes[active.id]=$('note').value;
+$('zoom').onchange=()=>{if(reviewing>=0)review(-1);else draw()};$('note').oninput=()=>st.notes[active.id]=$('note').value;
 $('map').onclick=e=>{let q=new DOMPoint(e.clientX,e.clientY).matrixTransform($('map').getScreenCTM().inverse()),best=Infinity,target=0;for(let p of paths)for(let j=0;j<=p.len;j+=2){let z=p.el.getPointAtLength(j),d=Math.hypot(z.x-q.x,z.y-q.y);if(d<best){best=d;target=(p.start+j)/total}}seek(target)};
 $('add').onclick=()=>{halt();let at=st.pos;if(events.some(e=>Math.abs(e.at-at)<1e-8))at=at<.99999?at+.000001:at-.000001;st.marks.push({at,id:'m'+(++serial),name:$('kind').selectedOptions[0].textContent,type:$('kind').value});st.pos=at;rebuild()};
 $('undo').onclick=()=>{halt();st.marks.pop();rebuild()};
@@ -402,6 +517,42 @@ $('startover').onclick=()=>seek(0);
 $('leftjump').onclick=()=>{let list=events.filter(x=>x.type==='lsignal');let ev=list.find(x=>x.at>st.pos+1e-8)||list[0];$('zoom').checked=true;seek(ev.at)};
 $('hilljump').onclick=()=>{$('zoom').checked=true;seek(events.find(e=>e.type==='hillhold').at)};
 $('obstacle').onclick=()=>{$('zoom').checked=true;seek(events.find(e=>e.type==='avoid').at)};load(2);
+const viewer=$('viewer'),expand=$('expand');
+$('wideDone').onclick=()=>$('done').onclick();
+function wideMode(on){
+ if(viewer.classList.contains('wide')===on)return;
+ for(let node=viewer;node&&node!==document.body;node=node.parentElement){
+   for(const sibling of node.parentElement.children){
+     if(sibling!==node&&sibling.tagName!=='SCRIPT')sibling.inert=on;
+   }
+ }
+ expand.focus({preventScroll:true});
+ viewer.classList.toggle('wide',on);
+ expand.title=on?'Exit full screen':'Full screen';
+ expand.setAttribute('aria-label',expand.title);
+ expand.setAttribute('aria-pressed',String(on));
+ if(on&&window.innerWidth<600&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&!$('zoom').checked){
+   viewer.dataset.restoreOverview='yes';$('zoom').checked=true;
+ }else if(!on&&viewer.dataset.restoreOverview){
+   $('zoom').checked=false;delete viewer.dataset.restoreOverview;
+ }
+ draw()
+}
+$('zoom').addEventListener('change',()=>delete viewer.dataset.restoreOverview);
+function closeWide(){
+ if(document.fullscreenElement===viewer)document.exitFullscreen().catch(()=>wideMode(false));
+ else wideMode(false)
+}
+expand.onclick=async()=>{
+ if(viewer.classList.contains('wide'))return closeWide();
+ wideMode(true);
+ if(viewer.requestFullscreen&&document.fullscreenEnabled){
+   try{await viewer.requestFullscreen()}catch{/* Keep the viewport-sized fallback. */}
+ }
+};
+window.addEventListener('resize',()=>{if(viewer.classList.contains('wide'))draw()});
+document.addEventListener('fullscreenchange',()=>wideMode(document.fullscreenElement===viewer));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&viewer.classList.contains('wide'))closeWide()});
 // Count one online visit per document, never course changes or downloaded copies.
 if(location.origin==='https://adkbbx.github.io'){
  const badge=$('pageViews');
