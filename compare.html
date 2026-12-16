@@ -28,10 +28,10 @@ get('portrait').onclick=()=>{landscape=false;size()};
 get('landscape').onclick=()=>{landscape=true;size()};
 get('reset').onclick=reset;window.addEventListener('resize',size);
 size();
-fetch('./index.html?v=70f42e7',{cache:'no-store'}).then(r=>r.text()).then(page=>{
+fetch('./index.html?v=ed27ca6',{cache:'no-store'}).then(r=>r.text()).then(page=>{
  const assets=page.match(/data:image\/[\w+]+;base64,[A-Za-z0-9+/=]+/g);
  if(!assets||assets.length!==4)throw Error();
- pages=[oldPage.replaceAll('__MAP_ASSET__',()=>assets.shift()),page].map((s,i)=>s.replace('load(2);','load(2);seek(.432);'));
+ pages=[oldPage.replaceAll('__MAP_ASSET__',()=>assets.shift()),page].map((s,i)=>s.replace(/load\([02]\);/,'load(2);seek(.432);'));
  reset();get('status').textContent='Preview sizes: 390 × 844 and 844 × 390 CSS pixels. On small screens, scroll down to compare.'
 }).catch(()=>get('status').textContent='Could not load the maps. Reload this page to try again.')
 </script></html>
