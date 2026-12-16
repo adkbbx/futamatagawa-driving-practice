@@ -150,7 +150,7 @@ html:has(#viewer.wide){overflow:hidden}
 <div id="hudTop" aria-live="polite" aria-atomic="true"><svg id="hudIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path id="hudPath"/></svg><div><strong id="wideTitle"></strong><span id="wideHint"></span></div></div>
 <div id="wideLook"></div>
 <div id="hudCheck"><div role="status" aria-atomic="true"><span id="wideCount"></span><span id="wideStep"></span></div><button id="phoneBack" aria-label="Previous check" hidden>‹</button><button id="wideDone">Next check</button></div></div><div class="controls"><div class="row"><input id="progress" type="range" min="0" max="10000" value="0" aria-label="Route position"><output id="pct" aria-live="off"></output></div>
-<div class="buttons"><button id="prev" aria-label="Previous manoeuvre">Previous</button><button id="play" class="primary">Play</button><button id="next" aria-label="Next manoeuvre">Next</button><button id="options" aria-label="Map and playback settings" aria-expanded="false" aria-controls="phoneOptions"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round"><path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/></svg></button><label><input type="checkbox" id="pause" title="Wait for Resume at stop signs, railway crossings and hill stops" checked>Auto-pause</label></div><div id="phoneOptions" hidden></div></div></section>
+<div class="buttons"><button id="prev" aria-label="Previous manoeuvre">Previous</button><button id="play" class="primary">Play</button><button id="next" aria-label="Next manoeuvre">Next</button><button id="options" aria-label="Map settings" aria-expanded="false" aria-controls="phoneOptions"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round"><path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/></svg></button></div><div id="phoneOptions" hidden></div></div></section>
 <section class="panel coach"><div class="row spread"><span class="eyebrow" id="stage"></span><button class="link" id="mode">All checks</button></div>
 <div class="standardTitle"><h2 id="action"></h2><div id="signal"></div><div id="directLook" hidden></div></div>
 <div class="focus" id="focus" aria-live="polite"><div class="eyebrow" id="counter"></div><div class="ticks" id="ticks"></div><div id="cue"></div><div class="small" id="peek"></div><div class="row"><button id="back">Back</button><button class="primary" id="done">Next check</button></div></div>
@@ -159,7 +159,7 @@ html:has(#viewer.wide){overflow:hidden}
 <div class="tools"><button id="startover">Start</button><button id="stopjump">Next stop</button><button id="leftjump">Next left</button><button id="rightjump">Next right</button><button id="hilljump">Hill</button><button id="railjump">Railway</button><button id="obstacle">Obstacle</button></div>
 <div><details><summary>Full instructions</summary><ol id="detailsText"></ol></details>
 <details><summary>My notes</summary><textarea id="note" placeholder="Add a landmark for this step. Session only." aria-label="Personal notes"></textarea></details></div></section></main>
-<div class="under"><details><summary>Map key &amp; stop signs</summary><p id="overview"></p><p>Yellow: route · Orange: signal · Cyan: position · Green: left · Pink: right</p><p>Striped blocks: obstacles · Red bar: start / finish · Red triangle: 止まれ (stop)</p><div class="row"><select class="form-select" id="signs" aria-label="Choose a stop sign"><option value="-1">Choose a stop sign</option></select><a id="google" target="_blank" rel="noopener">Google Maps</a></div><p>Auto-pause on: press Resume at stop signs, railway crossings and hill stops. Signals and turns play through. Off: playback continues automatically after brief stops and shows each railway check in turn. The approach and stop line are estimates. Tap the line or drag the slider. Use the manoeuvre menu where routes overlap. Switch off Aerial to see the official diagram.</p></details>
+<div class="under"><details><summary>Map key &amp; stop signs</summary><p id="overview"></p><p>Yellow: route · Orange: signal · Cyan: position · Green: left · Pink: right</p><p>Striped blocks: obstacles · Red bar: start / finish · Red triangle: 止まれ (stop)</p><div class="row"><select class="form-select" id="signs" aria-label="Choose a stop sign"><option value="-1">Choose a stop sign</option></select><a id="google" target="_blank" rel="noopener">Google Maps</a></div><p>Play runs the whole course. The car stops at stop signs, the railway and the hill, then continues automatically. Tap Pause to practise at your own pace. The approach and stop line are estimates. Tap the line or drag the slider. Use the manoeuvre menu where routes overlap. Switch off Aerial to see the official diagram.</p></details>
 <details><summary>How to judge 30 m and keep left</summary>
 <p>Picture six 5 m cars parked nose to tail. That is only a rough guide. On a course walk, ask which fixed feature is 30 m before each junction and record it above. The PDF has no distance scale.</p>
 <p>Signal 30 m before a turn. If you need to move sideways first, signal about 3 seconds before that move. Start early enough for both and keep the same signal through the turn. The 3 seconds are not a way to measure 30 m.</p>
@@ -344,10 +344,10 @@ function breaks(k,airMode){let out=[0],end;routes[k].forEach((r,i)=>{let p=docum
 
 $('ortho').setAttribute('href',air);
 const paper=routes.map(r=>r.map(t=>t[2]));
-$('aerial').onchange=()=>{const running=!!raf,prevHold=hold,prevAt=at,prevId=active?.id,prevWaiting=waiting;halt();states.forEach((state,k)=>{let f=breaks(k,aerial),t=breaks(k,!aerial);state.pos=remap(state.pos,f,t);state.marks.forEach(m=>m.at=remap(m.at,f,t))});aerial=$('aerial').checked;load(course);if(active.id===prevId&&prevAt>=0){at=prevAt;renderChecks();hold=prevHold;waiting=prevWaiting}if(running)startPlayback()};
+$('aerial').onchange=()=>{const running=!!raf,prevHold=hold,prevAt=at,prevId=active?.id;halt();states.forEach((state,k)=>{let f=breaks(k,aerial),t=breaks(k,!aerial);state.pos=remap(state.pos,f,t);state.marks.forEach(m=>m.at=remap(m.at,f,t))});aerial=$('aerial').checked;load(course);if(active.id===prevId&&prevAt>=0){at=prevAt;renderChecks();hold=prevHold}if(running)startPlayback()};
 let course,st,paths,events,total,index,raf,last,serial=0;
-let hold=null,waiting=false;
-function halt(){hold=null;waiting=false;cancelAnimationFrame(raf);raf=0;last=0;$('play').textContent='Play'}
+let hold=null;
+function halt(){hold=null;cancelAnimationFrame(raf);raf=0;last=0;$('play').textContent='Play'}
 function locate(pos){let d=pos*total,p=paths.find(x=>x.end>d+1e-6)||paths.at(-1);let a=Math.max(0,d-p.start);return [p,a,p.el.getPointAtLength(a)]}
 function rebuild(){
  events=paths.map((p,i)=>({at:p.start/total,id:'p'+i,name:p.name,type:p.type})).concat(st.marks).sort((a,b)=>a.at-b.at);
@@ -524,8 +524,8 @@ function startPlayback(){
  raf=requestAnimationFrame(tick)
 }
 function timedStop(e){
- const railway=e.type==='rail';
- hold={elapsed:0,interval:railway?2100:3000,count:railway?items.length:1};
+ const guided=e.type==='rail'||e.type==='hillhold';
+ hold={elapsed:0,interval:guided?2100:3000,count:guided?items.length:1};
 }
 function tick(t){
  const dt=last?Math.min(150,t-last):0;
@@ -540,27 +540,16 @@ function tick(t){
    hold=null
  }
  const next=Math.min(1,st.pos+dt/110000);
- const manual=$('pause').checked;
  const e=events.find((v,i)=>i>index&&v.at<=next&&['rail','stop','hillhold'].includes(v.type));
  if(e){
    seek(e.at);
-   if(manual){waiting=true;$('play').textContent='Resume';return}
    timedStop(e);startPlayback();return
  }
  st.pos=next;draw();
  if(next>=1)halt();else raf=requestAnimationFrame(tick)
 }
-$('pause').onchange=()=>{
- if($('pause').checked){
-   if(hold){halt();waiting=true;$('play').textContent='Resume'}
- }else if(waiting){
-   waiting=false;
-   timedStop(active);
-   startPlayback()
- }
-};
 tabs.forEach((b,k)=>b.onclick=()=>load(k));
-$('play').onclick=()=>{if(reviewing>=0)review(-1);if(raf)return halt();if(st.pos===1)seek(0);waiting=false;startPlayback()};
+$('play').onclick=()=>{if(reviewing>=0)review(-1);if(raf){const pending=hold;halt();hold=pending;$('play').textContent='Resume';return}if(st.pos===1)seek(0);startPlayback()};
 $('prev').onclick=()=>seek(events[Math.max(0,index-1)].at);$('next').onclick=()=>seek(events[index+1]?.at??1);
 $('jump').onchange=()=>seek(events[+$('jump').value].at);$('progress').oninput=()=>seek(+$('progress').value/10000);
 $('zoom').onchange=()=>{if(reviewing>=0)review(-1);else draw()};$('note').oninput=()=>st.notes[active.id]=$('note').value;
@@ -580,9 +569,9 @@ function placeOptions(){
  if(!compact)return;
  const phone=compact.matches&&!viewer.classList.contains('wide');
  const panel=$('phoneOptions');
- const group=viewer.querySelector('.float'),buttons=viewer.querySelector('.buttons');
- for(const id of ['aerial','zoom','pause']){
-   const target=phone?panel:id==='pause'?buttons:group;
+ const group=viewer.querySelector('.float');
+ for(const id of ['aerial','zoom']){
+   const target=phone?panel:group;
    target.append($(id).parentElement);
  }
  panel.hidden=true;$('options').setAttribute('aria-expanded','false');
