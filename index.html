@@ -360,7 +360,13 @@ function rebuild(){
    pins[i].style.display=applies?'':'none';
 
  });
- if(course===1)events=events.filter(e=>e.id!=='p1');
+ if(course===1){
+   events=events.filter(e=>e.id!=='p1');
+   // The outer loop includes the curve and straight. Keep existing path IDs for stop pins.
+   const loop=paths[36];
+   const start=aerial?0.60:(loop.start+0.57*loop.len)/total;
+   events.push({at:start,id:'upperStraight',type:'speed',name:'Speed control · Toward 16'});
+ }
  segments.forEach((j,i)=>{
  if(j===null)return;
  const [x,y,place]=signs[i],p=paths[j];
@@ -483,7 +489,10 @@ function draw(){
  $('progress').setAttribute('aria-valuetext',(pos*100).toFixed(1)+' percent');$('progress').value=Math.round(pos*10000);$('pct').textContent=(100*pos).toFixed(1)+'%';
  let n=events.findLastIndex(e=>e.at<=pos+1e-9);$('next').disabled=pos>=1;$('prev').disabled=pos===0;
  $('car').setAttribute('transform',$('car').getAttribute('transform')+' scale('+($('zoom').checked?1.15:2.35)+')');const soon=events[n+1];if(raf&&isStopPoint(soon)&&soon.at-pos<.015){$('upcoming').textContent='Stop ahead · Check rear-view mirror and slow down'}const leaving=isStopPoint(events[n])&&pos>events[n].at+1e-8;
- const speedStep=()=>Math.min(items.length-1,Math.floor(a/p.len*items.length));
+ const speedStep=()=>{
+   const start=events[n].at, end=p.end/total;
+   return Math.max(0,Math.min(items.length-1,Math.floor((pos-start)/(end-start)*items.length)));
+ };
  if(n===index&&!(leaving&&isStopPoint(active)&&reviewing<0)){
    if(active?.type==='speed'&&speedStep()>at){at=speedStep();renderChecks()}
    if(active&&lastPinZoom!==$('zoom').checked)positionPins(active);return;}index=n;let e=reviewing<0?(leaving?{type:'road',name:events[n].type==='rail'?'Cross steadily in D':'Continue when clear',id:'afterStop'+n}:events[n]):{name:'止まれ · '+signs[reviewing][2],id:'sign'+reviewing,type:'stop'},g=guide[e.type];
@@ -526,7 +535,14 @@ function draw(){
  if(course===0&&e.id==='p1')items=['Look ahead for the railway turn','Check the rear-view mirror'];
  if(course===0&&e.id==='p4')items=['Check the junction and stop lines','Check rear-view mirror','Check right mirror','Glance back over your RIGHT shoulder','Face forward. Yield to oncoming traffic','Check for pedestrians and cyclists','Turn right slowly when clear','Straighten and cancel the right signal','Prepare to stop before the tracks'];
  if(railExit&&!leaving)items=[...mini.stop,'Check left mirror','Glance back over your LEFT shoulder','Face forward. Turn left only when clear'];
- if(e.type==='speed')$('context').textContent='Reported practice target. Follow the examiner and posted limits.';
+ if(e.type==='speed'){
+   $('context').textContent='Reported practice target. Follow the examiner and posted limits.';
+   if(course===1){
+     const before16=line=>line.replace('turn at 17','turn at 16');
+     items=items.map(before16);
+     g=[g[0],g[1].map(before16)];
+   }
+ }
  at=e.type==='speed'?speedStep():0;$('detailsText').replaceChildren();g[1].forEach(v=>{let li=document.createElement('li');li.textContent=v;$('detailsText').append(li)});
  renderChecks()
 }
